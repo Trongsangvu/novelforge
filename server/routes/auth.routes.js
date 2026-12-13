@@ -56,6 +56,10 @@ router.post(
   authController.resetPassword,
 );
 
-router.get("/me", authenticate, authController.me);
+router.get(
+  "/me",
+  authenticate,
+  authController.me,
+);
 
 export default router;
