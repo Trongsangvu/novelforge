@@ -1,0 +1,28 @@
+// Error codes returned in `error.code` (see docs/API.md).
+export const errors = Object.freeze({
+  VALIDATION_ERROR: { status: 400, message: "Dữ liệu không hợp lệ" },
+  TOKEN_INVALID: { status: 400, message: "Liên kết không hợp lệ hoặc đã hết hạn" },
+  UNAUTHENTICATED: { status: 401, message: "Cần đăng nhập" },
+  INVALID_CREDENTIALS: { status: 401, message: "Email hoặc mật khẩu không đúng" },
+  ACCOUNT_LOCKED: { status: 403, message: "Tài khoản đã bị khóa" },
+  FORBIDDEN: {
+    status: 403,
+    message: "Bạn không có quyền thực hiện thao tác này",
+  },
+  ORIGIN_NOT_ALLOWED: {
+    status: 403,
+    message: "Origin của request không được phép",
+  },
+  NOT_FOUND: { status: 404, message: "Không tìm thấy tài nguyên" },
+  CONFLICT: {
+    status: 409,
+    message: "Dữ liệu xung đột với trạng thái hiện tại",
+  },
+  PAYLOAD_TOO_LARGE: { status: 413, message: "Dữ liệu gửi lên quá lớn" },
+  UNSUPPORTED_SOURCE: { status: 422, message: "Chưa hỗ trợ nguồn này" },
+  RATE_LIMITED: {
+    status: 429,
+    message: "Quá nhiều yêu cầu, vui lòng thử lại sau",
+  },
+  INTERNAL_ERROR: { status: 500, message: "Lỗi hệ thống" },
+});

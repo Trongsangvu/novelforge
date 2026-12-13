@@ -39,6 +39,7 @@ erDiagram
 | --- | --- |
 | `User` | Tài khoản, vai trò (ADMIN, EDITOR, TRANSLATOR, READER) |
 | `RefreshToken` | Refresh token đã hash, để thu hồi khi đăng xuất |
+| `PasswordResetToken` | Token đặt lại mật khẩu đã hash, dùng một lần, hết hạn sau 30 phút |
 | `Novel` | Truyện: tên gốc, tên dịch, tác giả, bìa, trạng thái |
 | `Genre`, `NovelGenre` | Thể loại, quan hệ nhiều–nhiều với truyện |
 | `NovelAssignee` | Dịch giả / biên tập viên phụ trách từng truyện |
@@ -146,6 +147,7 @@ model User {
   updatedAt    DateTime   @updatedAt
 
   refreshTokens RefreshToken[]
+  passwordResets PasswordResetToken[]
   assignments   NovelAssignee[]
   translations  Translation[]
   bookmarks     Bookmark[]
@@ -158,6 +160,18 @@ model RefreshToken {
   tokenHash String    @unique
   expiresAt DateTime
   revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
   createdAt DateTime  @default(now())
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 

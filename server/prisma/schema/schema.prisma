@@ -1,0 +1,10 @@
+// novelforge database (PostgreSQL 16). One file per table group in this folder.
+// Details: docs/DATABASE.md. Never edit an applied migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

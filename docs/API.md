@@ -49,7 +49,11 @@ Danh sách có phân trang:
 | HTTP | `code` | Khi nào |
 | --- | --- | --- |
 | 400 | `VALIDATION_ERROR` | Body/query sai schema Zod |
+| 400 | `TOKEN_INVALID` | Token đặt lại mật khẩu sai, hết hạn hoặc đã dùng |
 | 401 | `UNAUTHENTICATED` | Thiếu hoặc sai token |
+| 401 | `INVALID_CREDENTIALS` | Sai email hoặc mật khẩu |
+| 403 | `ACCOUNT_LOCKED` | Tài khoản bị khóa |
+| 403 | `ORIGIN_NOT_ALLOWED` | `Origin` không phải `WEB_ORIGIN` (bắt buộc với `/auth/refresh`, `/auth/logout`) |
 | 403 | `FORBIDDEN` | Không đủ quyền |
 | 404 | `NOT_FOUND` | Không tìm thấy tài nguyên |
 | 409 | `CONFLICT` | Trùng (email, slug, thuật ngữ, job đang chạy) |
@@ -76,7 +80,7 @@ Theo dõi bằng `GET /admin/jobs/:id` hoặc SSE `GET /admin/jobs/:id/stream`.
 | POST | `/auth/register` | Public | Đăng ký (vai trò Reader) |
 | POST | `/auth/login` | Public | Đăng nhập |
 | POST | `/auth/refresh` | Cookie | Lấy access token mới, xoay refresh token |
-| POST | `/auth/logout` | Reader+ | Thu hồi refresh token |
+| POST | `/auth/logout` | Cookie | Thu hồi refresh token hiện tại (idempotent, không cần access token còn hạn) |
 | POST | `/auth/forgot-password` | Public | Gửi email đặt lại mật khẩu |
 | POST | `/auth/reset-password` | Public | Đặt mật khẩu mới bằng token |
 | GET | `/auth/me` | Reader+ | Thông tin người dùng hiện tại |
@@ -95,6 +99,14 @@ Theo dõi bằng `GET /admin/jobs/:id` hoặc SSE `GET /admin/jobs/:id/stream`.
   }
 }
 ```
+
+Chi tiết khác (đều trả `{ data }`):
+
+- `POST /auth/register` body `{ email, password (8–128 ký tự), displayName }` → `201`, cùng dạng với login và đặt cookie `nf_refresh`; email trùng → `409 CONFLICT`.
+- `POST /auth/login`, `POST /auth/refresh` đặt cookie `nf_refresh`; refresh xoay vòng, dùng lại token đã xoay → thu hồi mọi phiên của người dùng và trả `401`.
+- `GET /auth/me` → `{ user }`.
+- `POST /auth/forgot-password` body `{ email }` luôn trả `{ accepted: true }`; link đặt lại hết hạn sau 30 phút. `POST /auth/reset-password` body `{ token, password }` → `{ reset: true }` và thu hồi mọi phiên.
+- Rate limit (Redis, theo phút): login 5/email + 20/IP, register 10/IP, forgot-password 3/email + 10/IP → `429 RATE_LIMITED` kèm `Retry-After`.
 
 ---
 

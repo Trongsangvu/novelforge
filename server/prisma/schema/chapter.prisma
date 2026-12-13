@@ -1,0 +1,87 @@
+enum ChapterStatus {
+  RAW
+  TRANSLATING
+  MACHINE_TRANSLATED
+  EDITING
+  REVIEW
+  PUBLISHED
+}
+
+enum TermCategory {
+  CHARACTER
+  PLACE
+  SECT
+  SKILL
+  ITEM
+  TITLE
+  OTHER
+}
+
+model Chapter {
+  id            String        @id @default(cuid())
+  novelId       String
+  number        Int
+  originalTitle String?
+  title         String?
+  status        ChapterStatus @default(RAW)
+  sourceUrl     String?
+  publishedAt   DateTime?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  novel        Novel           @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  content      ChapterContent?
+  translations Translation[]
+  progresses   ReadingProgress[]
+
+  @@unique([novelId, number])
+  @@index([novelId, status])
+  @@index([novelId, publishedAt])
+}
+
+model ChapterContent {
+  chapterId String   @id
+  rawHtml   String?
+  cleanText String
+  hash      String   // sha256 của cleanText
+  charCount Int
+  crawledAt DateTime @default(now())
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+}
+
+model Translation {
+  id           String   @id @default(cuid())
+  chapterId    String
+  version      Int
+  content      Json     // tài liệu TipTap
+  plainText    String   // để tìm kiếm và xuất TXT
+  provider     String?  // null nếu người dịch tay
+  model        String?
+  translatorId String?
+  isCurrent    Boolean  @default(false)
+  note         String?
+  createdAt    DateTime @default(now())
+
+  chapter    Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  translator User?   @relation(fields: [translatorId], references: [id], onDelete: SetNull)
+
+  @@unique([chapterId, version])
+  @@index([chapterId, isCurrent])
+}
+
+model GlossaryTerm {
+  id        String       @id @default(cuid())
+  novelId   String
+  source    String       // tiếng Trung
+  target    String       // tiếng Việt
+  hanViet   String?
+  category  TermCategory @default(OTHER)
+  note      String?
+  approved  Boolean      @default(true) // false = AI gợi ý, chờ duyệt
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  novel     Novel        @relation(fields: [novelId], references: [id], onDelete: Cascade)
+
+  @@unique([novelId, source])
+  @@index([novelId, approved])
+}

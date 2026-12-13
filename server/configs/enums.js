@@ -1,0 +1,31 @@
+export const roles = Object.freeze({
+  admin: "ADMIN",
+  editor: "EDITOR",
+  translator: "TRANSLATOR",
+  reader: "READER",
+});
+
+export const aiProviderKeys = Object.freeze([
+  "gemini",
+  "claude",
+  "openai",
+  "groq",
+  "openrouter",
+  "ollama",
+  "vietphrase",
+]);
+
+// Queue names (see docs/SYSTEM_DESIGN.md, "Background jobs").
+export const queueNames = Object.freeze({
+  crawlNovel: "crawl-novel",
+  crawlChapter: "crawl-chapter",
+  translateChapter: "translate-chapter",
+  checkNewChapters: "check-new-chapters",
+  exportFile: "export-file",
+  notify: "notify",
+});
+
+export const pagination = Object.freeze({
+  defaultLimit: 20,
+  maxLimit: 100,
+});

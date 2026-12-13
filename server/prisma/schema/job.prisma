@@ -1,0 +1,60 @@
+enum ExportFormat {
+  EPUB
+  PDF
+  TXT
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model ExportFile {
+  id          String       @id @default(cuid())
+  novelId     String
+  requestedBy String?
+  format      ExportFormat
+  fromChapter Int
+  toChapter   Int
+  r2Key       String?
+  status      JobStatus    @default(QUEUED)
+  error       String?
+  createdAt   DateTime     @default(now())
+  finishedAt  DateTime?
+  novel       Novel        @relation(fields: [novelId], references: [id], onDelete: Cascade)
+
+  @@index([novelId, createdAt])
+}
+
+model Job {
+  id         String    @id          // trùng jobId của BullMQ
+  queue      String
+  type       String
+  status     JobStatus @default(QUEUED)
+  payload    Json
+  attempts   Int       @default(0)
+  progress   Int       @default(0)  // 0..100
+  error      String?
+  createdBy  String?
+  createdAt  DateTime  @default(now())
+  startedAt  DateTime?
+  finishedAt DateTime?
+
+  @@index([queue, status])
+  @@index([createdAt])
+}
+
+model AiUsage {
+  id        String   @id @default(cuid())
+  provider  String
+  model     String?
+  novelId   String?
+  month     String   // "2026-12"
+  inTokens  Int      @default(0)
+  outTokens Int      @default(0)
+  requests  Int      @default(0)
+
+  @@unique([provider, model, novelId, month])
+}

@@ -1,0 +1,89 @@
+enum NovelStatus {
+  ONGOING
+  COMPLETED
+  PAUSED
+}
+
+enum AssigneeRole {
+  TRANSLATOR
+  EDITOR
+}
+
+model Novel {
+  id            String      @id @default(cuid())
+  originalTitle String
+  title         String
+  slug          String      @unique
+  author        String?
+  description   String?
+  coverKey      String?     // key trên R2
+  status        NovelStatus @default(ONGOING)
+  autoTranslate Boolean     @default(false)
+  defaultProvider String?   // "gemini", "claude"...
+  style         String?     // "tiên hiệp", "đô thị"... đưa vào prompt
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  genres     NovelGenre[]
+  assignees  NovelAssignee[]
+  sources    NovelSource[]
+  chapters   Chapter[]
+  glossary   GlossaryTerm[]
+  exports    ExportFile[]
+  bookmarks  Bookmark[]
+  progresses ReadingProgress[]
+
+  @@index([status, updatedAt])
+}
+
+model Genre {
+  id     String       @id @default(cuid())
+  name   String       @unique
+  slug   String       @unique
+  novels NovelGenre[]
+}
+
+model NovelGenre {
+  novelId String
+  genreId String
+  novel   Novel @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  genre   Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([novelId, genreId])
+}
+
+model NovelAssignee {
+  novelId String
+  userId  String
+  role    AssigneeRole
+  novel   Novel @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([novelId, userId, role])
+}
+
+model Source {
+  id          String        @id @default(cuid())
+  name        String
+  baseUrl     String        @unique
+  adapterKey  String        // khớp với key trong integrations/sources/registry.js
+  enabled     Boolean       @default(true)
+  rateLimitMs Int           @default(2000)
+  createdAt   DateTime      @default(now())
+  novels      NovelSource[]
+}
+
+model NovelSource {
+  id            String    @id @default(cuid())
+  novelId       String
+  sourceId      String
+  sourceUrl     String
+  isPrimary     Boolean   @default(true)
+  watching      Boolean   @default(true) // có kiểm tra chương mới theo lịch không
+  lastCheckedAt DateTime?
+  novel         Novel     @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  source        Source    @relation(fields: [sourceId], references: [id])
+
+  @@unique([novelId, sourceId])
+  @@index([watching, lastCheckedAt])
+}

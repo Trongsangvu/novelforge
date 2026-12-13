@@ -1,0 +1,16 @@
+# Dependencies / build output
+node_modules/
+coverage/
+.yarn/*
+!.yarn/releases
+
+# Environment files: never commit real values
+.env
+.env.*
+!.env.example
+
+# Logs / OS / editor
+*.log
+.DS_Store
+.vscode/
+.idea/
