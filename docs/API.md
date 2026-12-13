@@ -1,0 +1,368 @@
+# novelforge — API
+
+REST API của `novelforge-server`. Base URL: `/api/v1`. Dữ liệu vào/ra là JSON (UTF-8).
+
+## Quy ước chung
+
+### Xác thực
+
+- Access token (JWT, 15 phút) gửi qua header: `Authorization: Bearer <accessToken>`.
+- Refresh token nằm trong cookie `nf_refresh` (`httpOnly`, `Secure`, `SameSite=Lax`, path `/api/v1/auth`).
+- Hết hạn access token → gọi `POST /auth/refresh` để lấy token mới.
+
+### Quyền
+
+Ký hiệu trong bảng: `Public` (không cần đăng nhập), `Reader+` (Reader trở lên), `Translator+` (Translator trở lên), `Translator*` (Translator được gán truyện đó, hoặc Editor/Admin), `Editor+`, `Admin`.
+
+### Phản hồi thành công
+
+```json
+{ "data": { ... } }
+```
+
+Danh sách có phân trang:
+
+```json
+{
+  "data": [ ... ],
+  "meta": { "nextCursor": "ckx9...", "limit": 20 }
+}
+```
+
+### Phân trang
+
+- Cursor: `?limit=20&cursor=<nextCursor>` (mặc định 20, tối đa 100).
+- Danh sách chương dùng `?from=<số chương>` thay cursor để nhảy nhanh.
+
+### Lỗi
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Dữ liệu không hợp lệ",
+    "details": [{ "path": "title", "message": "Bắt buộc" }]
+  }
+}
+```
+
+| HTTP | `code` | Khi nào |
+| --- | --- | --- |
+| 400 | `VALIDATION_ERROR` | Body/query sai schema Zod |
+| 401 | `UNAUTHENTICATED` | Thiếu hoặc sai token |
+| 403 | `FORBIDDEN` | Không đủ quyền |
+| 404 | `NOT_FOUND` | Không tìm thấy tài nguyên |
+| 409 | `CONFLICT` | Trùng (email, slug, thuật ngữ, job đang chạy) |
+| 422 | `UNSUPPORTED_SOURCE` | URL crawl không có adapter |
+| 429 | `RATE_LIMITED` | Vượt giới hạn |
+| 500 | `INTERNAL_ERROR` | Lỗi server |
+
+### Job
+
+Endpoint tạo việc chạy lâu trả về `202 Accepted`:
+
+```json
+{ "data": { "jobId": "translate:ckx9ab:4", "status": "QUEUED" } }
+```
+
+Theo dõi bằng `GET /admin/jobs/:id` hoặc SSE `GET /admin/jobs/:id/stream`.
+
+---
+
+## Auth
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | Public | Đăng ký (vai trò Reader) |
+| POST | `/auth/login` | Public | Đăng nhập |
+| POST | `/auth/refresh` | Cookie | Lấy access token mới, xoay refresh token |
+| POST | `/auth/logout` | Reader+ | Thu hồi refresh token |
+| POST | `/auth/forgot-password` | Public | Gửi email đặt lại mật khẩu |
+| POST | `/auth/reset-password` | Public | Đặt mật khẩu mới bằng token |
+| GET | `/auth/me` | Reader+ | Thông tin người dùng hiện tại |
+
+**POST `/auth/login`**
+
+```json
+// request
+{ "email": "a@example.com", "password": "********" }
+
+// 200
+{
+  "data": {
+    "accessToken": "eyJhbGciOi...",
+    "user": { "id": "ckx1", "email": "a@example.com", "displayName": "An", "role": "TRANSLATOR" }
+  }
+}
+```
+
+---
+
+## Truyện công khai (trang đọc)
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| GET | `/novels` | Public | Danh sách truyện (`?genre=&status=&sort=updated\|popular&q=`) |
+| GET | `/novels/featured` | Public | Truyện nổi bật cho carousel trang chủ |
+| GET | `/novels/rankings` | Public | Bảng xếp hạng (`?period=day\|week\|month`) |
+| GET | `/novels/:slug` | Public | Chi tiết truyện |
+| GET | `/novels/:slug/chapters` | Public | Mục lục (chỉ chương đã xuất bản, `?from=&limit=`) |
+| GET | `/novels/:slug/chapters/:number` | Public | Nội dung chương đã xuất bản |
+| GET | `/genres` | Public | Danh sách thể loại |
+| GET | `/updates` | Public | Chương vừa xuất bản (khối "Vừa dịch xong") |
+
+**GET `/novels/:slug/chapters/:number`**
+
+```json
+{
+  "data": {
+    "novel": { "slug": "kiem-khach-phuong-bac", "title": "Kiếm Khách Phương Bắc" },
+    "chapter": {
+      "number": 212,
+      "title": "Tuyết rơi trên đỉnh Hàn Sơn",
+      "content": { "type": "doc", "content": [ ... ] },
+      "publishedAt": "2026-12-13T01:20:00Z",
+      "translator": "An",
+      "editor": "Bình"
+    },
+    "prev": 211,
+    "next": 213
+  }
+}
+```
+
+---
+
+## Độc giả
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| GET | `/me/bookmarks` | Reader+ | Truyện đã đánh dấu |
+| PUT | `/me/bookmarks/:novelId` | Reader+ | Đánh dấu truyện |
+| DELETE | `/me/bookmarks/:novelId` | Reader+ | Bỏ đánh dấu |
+| GET | `/me/history` | Reader+ | Đọc gần đây (kèm tiến độ) |
+| PUT | `/me/progress` | Reader+ | Lưu vị trí đọc |
+
+**PUT `/me/progress`**
+
+```json
+{ "novelId": "ckx2", "chapterId": "ckx3", "position": 0.42 }
+```
+
+---
+
+## Quản lý truyện
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| GET | `/admin/novels` | Translator+ | Danh sách (Translator chỉ thấy truyện được gán); `?status=&assignee=me&q=` |
+| POST | `/admin/novels` | Editor+ | Tạo truyện |
+| GET | `/admin/novels/:id` | Translator* | Chi tiết + thống kê tiến độ |
+| PATCH | `/admin/novels/:id` | Editor+ | Sửa thông tin, cấu hình dịch |
+| DELETE | `/admin/novels/:id` | Editor+ | Xóa truyện |
+| POST | `/admin/novels/:id/cover` | Editor+ | Tải ảnh bìa (`multipart/form-data`, field `file`) |
+| PUT | `/admin/novels/:id/assignees` | Editor+ | Gán người phụ trách |
+
+**POST `/admin/novels`**
+
+```json
+// request
+{
+  "originalTitle": "北方剑客",
+  "title": "Kiếm Khách Phương Bắc",
+  "author": "...",
+  "genreIds": ["g1", "g2"],
+  "status": "ONGOING",
+  "defaultProvider": "gemini",
+  "style": "tiên hiệp",
+  "autoTranslate": true
+}
+
+// 201
+{ "data": { "id": "ckx2", "slug": "kiem-khach-phuong-bac", ... } }
+```
+
+**PUT `/admin/novels/:id/assignees`**
+
+```json
+{ "assignees": [ { "userId": "u1", "role": "TRANSLATOR" }, { "userId": "u2", "role": "EDITOR" } ] }
+```
+
+---
+
+## Chương
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| GET | `/admin/novels/:id/chapters` | Translator* | Danh sách chương mọi trạng thái (`?status=&from=&limit=`) |
+| GET | `/admin/chapters/:id` | Translator* | Chi tiết: nội dung gốc + bản dịch hiện tại |
+| PATCH | `/admin/chapters/:id` | Translator* | Sửa tiêu đề |
+| POST | `/admin/chapters/:id/submit` | Translator* | EDITING → REVIEW |
+| POST | `/admin/chapters/:id/review` | Editor+ | Duyệt hoặc trả lại |
+
+**POST `/admin/chapters/:id/review`**
+
+```json
+{ "action": "approve" }
+// hoặc
+{ "action": "reject", "note": "Xưng hô của Lăng Phong với sư phụ chưa thống nhất" }
+```
+
+---
+
+## Bản dịch
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| POST | `/admin/chapters/translate` | Translator* | Tạo job dịch AI cho nhiều chương |
+| GET | `/admin/chapters/:id/translations` | Translator* | Danh sách phiên bản |
+| GET | `/admin/translations/:translationId` | Translator* | Nội dung một phiên bản |
+| POST | `/admin/chapters/:id/translations` | Translator* | Lưu phiên bản mới (sửa tay) |
+| PATCH | `/admin/chapters/:id/translations/draft` | Translator* | Tự lưu bản nháp (không tạo phiên bản) |
+| POST | `/admin/translations/:translationId/restore` | Translator* | Khôi phục phiên bản cũ thành bản hiện tại |
+| POST | `/admin/translate/segment` | Translator* | Dịch lại một đoạn (đồng bộ, không qua queue) |
+
+**POST `/admin/chapters/translate`**
+
+```json
+// request
+{ "novelId": "ckx2", "chapterIds": ["c1", "c2", "c3"], "provider": "gemini" }
+
+// 202
+{ "data": { "jobIds": ["translate:c1:4", "translate:c2:2", "translate:c3:1"] } }
+```
+
+**POST `/admin/translate/segment`**
+
+```json
+// request
+{
+  "novelId": "ckx2",
+  "text": "“你来迟了，”雾中传来一个声音。",
+  "previousContext": "Lăng Phong đứng trước cổng đá...",
+  "provider": "claude"
+}
+
+// 200
+{ "data": { "text": "“Ngươi đến muộn,” một giọng nói vang lên từ phía sau làn sương.", "provider": "claude", "usage": { "inTokens": 412, "outTokens": 58 } } }
+```
+
+---
+
+## Glossary
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| GET | `/admin/novels/:id/glossary` | Translator* | Danh sách (`?category=&approved=&q=`) |
+| POST | `/admin/novels/:id/glossary` | Translator* | Thêm thuật ngữ |
+| PATCH | `/admin/glossary/:termId` | Translator* | Sửa / duyệt gợi ý (`approved: true`) |
+| DELETE | `/admin/glossary/:termId` | Translator* | Xóa |
+| POST | `/admin/novels/:id/glossary/import` | Translator* | Nhập CSV hoặc VietPhrase (`multipart/form-data`) |
+| GET | `/admin/novels/:id/glossary/export` | Translator* | Xuất CSV |
+| GET | `/admin/glossary/suggest-hanviet` | Translator+ | Gợi ý Hán Việt (`?text=凌风`) |
+
+**POST `/admin/novels/:id/glossary`**
+
+```json
+{ "source": "凌风", "target": "Lăng Phong", "hanViet": "Lăng Phong", "category": "CHARACTER", "note": "Nhân vật chính" }
+```
+
+---
+
+## Crawl
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| POST | `/admin/crawl/preview` | Editor+ | Xem trước metadata từ URL (đồng bộ) |
+| POST | `/admin/crawl` | Editor+ | Tạo truyện mới từ URL và crawl |
+| POST | `/admin/novels/:id/crawl` | Editor+ | Crawl thêm chương cho truyện có sẵn |
+| GET | `/admin/sources` | Editor+ | Danh sách nguồn |
+| PATCH | `/admin/sources/:id` | Admin | Bật/tắt, đổi rate limit |
+
+**POST `/admin/crawl/preview`**
+
+```json
+// request
+{ "url": "https://site-a.example/book/12345" }
+
+// 200
+{
+  "data": {
+    "adapter": "site-a",
+    "originalTitle": "北方剑客",
+    "author": "...",
+    "description": "...",
+    "chapterCount": 340,
+    "existingNovelId": null
+  }
+}
+```
+
+**POST `/admin/crawl`**
+
+```json
+// request
+{ "url": "https://site-a.example/book/12345", "title": "Kiếm Khách Phương Bắc", "fromChapter": 1, "toChapter": 50, "watch": true }
+
+// 202
+{ "data": { "novelId": "ckx2", "jobId": "crawl-novel:ckx2" } }
+```
+
+---
+
+## Jobs
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| GET | `/admin/jobs` | Translator+ | Danh sách (`?queue=&status=&mine=true`) |
+| GET | `/admin/jobs/:id` | Translator+ | Chi tiết, tiến độ, lỗi |
+| GET | `/admin/jobs/:id/stream` | Translator+ | SSE tiến độ (`event: progress`, `event: done`, `event: failed`) |
+| POST | `/admin/jobs/:id/retry` | Editor+ | Chạy lại job lỗi |
+
+---
+
+## Xuất file
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| POST | `/exports` | Reader+ | Tạo yêu cầu xuất |
+| GET | `/exports/:id` | Reader+ (người tạo) | Trạng thái + link tải khi xong |
+
+**POST `/exports`**
+
+```json
+// request
+{ "novelId": "ckx2", "format": "EPUB", "fromChapter": 1, "toChapter": 100 }
+
+// 202
+{ "data": { "exportId": "ex1", "status": "QUEUED" } }
+
+// GET /exports/ex1 khi xong
+{ "data": { "status": "COMPLETED", "downloadUrl": "https://...r2...?X-Amz-Expires=86400", "expiresAt": "2026-12-14T02:00:00Z" } }
+```
+
+---
+
+## Quản trị
+
+| Method | Path | Quyền | Mô tả |
+| --- | --- | --- | --- |
+| GET | `/admin/users` | Admin | Danh sách người dùng (`?role=&q=`) |
+| PATCH | `/admin/users/:id` | Admin | Đổi vai trò, khóa/mở khóa |
+| GET | `/admin/ai/usage` | Admin | Token đã dùng (`?month=2026-12&provider=`) |
+| GET | `/admin/ai/providers` | Admin | Provider đang bật, thứ tự dự phòng, trạng thái kết nối |
+
+---
+
+## Giới hạn tốc độ
+
+| Nhóm | Giới hạn |
+| --- | --- |
+| `/auth/login`, `/auth/register` | 5 request/phút/IP |
+| API công khai | 120 request/phút/IP |
+| `/admin/translate/segment` | 30 request/phút/người dùng |
+| `/exports` (POST) | 5 lần/ngày với Reader |
+
+## Tài liệu tương tác
+
+Sinh OpenAPI 3.1 từ các schema Zod (`zod-to-openapi`), phục vụ Swagger UI tại `/api/docs` ở môi trường dev.
