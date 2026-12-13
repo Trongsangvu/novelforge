@@ -20,6 +20,7 @@ Tài liệu chi tiết trong `docs/`. Đọc file liên quan trước khi làm:
 | `docs/DATABASE.md` | Đụng đến schema, query, trạng thái chương |
 | `docs/TECH_STACK.md` | Chọn thư viện, biến môi trường |
 | `docs/SYSTEM_DESIGN.md` | Cần bức tranh tổng thể |
+| `docs/FEATURE_MAP.md` | Xem chức năng nào đã có code/test, chức năng nào chưa (sinh từ `docs/features.json`) |
 
 ## Lệnh
 
@@ -36,7 +37,7 @@ yarn test                       # unit test
 yarn test path/to/file.test.js  # chạy một file test
 ```
 
-Sau khi sửa code, luôn chạy `yarn lint` và `yarn test` (ít nhất các test liên quan) trước khi báo xong.
+Trước khi báo xong, chạy `yarn verify` (= `yarn lint` + `yarn features:check` + `yarn test`). Đây đúng là những gì CI chạy; CI đỏ thì PR không được merge.
 
 ## Cấu trúc thư mục
 
@@ -137,6 +138,33 @@ worker.js       entry tiến trình worker
 - Conventional Commits, kèm mã chức năng trong `docs/SPEC.md` khi có: `feat(F-TR-03): dịch lại một đoạn`, `fix(F-CR-05): bỏ qua chương trùng hash`.
 - Mỗi PR một mục đích. Mô tả gồm: làm gì, vì sao, cách test, tài liệu nào đã cập nhật.
 - Không tự push, merge hay tạo PR khi chưa được yêu cầu.
+
+## Kiểm chứng (bắt buộc trước khi nói "xong")
+
+Một thay đổi chỉ "xong" khi có **bằng chứng chạy được**, không phải khi code trông đúng. Không viết "đã hoạt động / đã sửa" nếu chưa chạy lệnh tương ứng và đọc kết quả.
+
+1. **Chạy thật:** `yarn verify` phải xanh. Dán kết quả (hoặc tóm tắt đúng số liệu) vào báo cáo. Nếu lệnh lỗi hoặc không chạy được (thiếu Docker/Redis/DB), nói rõ điều đó, không suy đoán là pass.
+2. **Mỗi tiêu chí chấp nhận cần một test.** Mở `docs/SPEC.md`, lấy từng tiêu chí của mã chức năng, viết test chứng minh từng cái (cả đường lỗi). Sửa bug: viết test tái hiện, thấy nó **đỏ**, rồi mới sửa để **xanh**.
+3. **Cập nhật bản đồ tính năng trong cùng thay đổi** (`docs/features.json`, rồi `yarn features:render`):
+   - có code, chưa đủ test → `implemented`;
+   - mọi tiêu chí đã có test chạy qua → `done`, điền `tests: [...]`;
+   - không được nâng `done` bằng cách thêm test rỗng hoặc test không assert gì.
+4. **Thêm/đổi endpoint** → khai báo trong `docs/API.md` và gắn vào một tính năng trong `features.json`; `yarn features:check` sẽ chặn route mồ côi hoặc doc lệch code.
+5. **Không làm yếu rào chắn để qua CI:** không `eslint-disable` cho các luật kiến trúc, không xóa/skip test, không sửa `ci.yml` hay `eslint.config.js` để hết đỏ. Nếu rào chắn sai, dừng lại và hỏi.
+6. **Báo cáo trung thực:** liệt kê điều đã kiểm chứng, điều chưa kiểm chứng và lý do. Chức năng chưa có test chỉ được gọi là `implemented`.
+
+### Rào chắn tự động (CI sẽ chặn)
+
+| Rào chắn | Nơi thực thi |
+| --- | --- |
+| Controller/route không import Prisma; service không import express/controller/middleware | ESLint `no-restricted-imports` |
+| SDK AI chỉ trong `integrations/ai/`; Playwright chỉ trong `browser.fetcher.js` | ESLint `no-restricted-imports` |
+| Không `console.*` trong code chính; không warning | ESLint `no-console`, `--max-warnings 0` |
+| Route ↔ `docs/API.md` ↔ `docs/features.json` ↔ `docs/SPEC.md` khớp nhau; `done` phải có test | `yarn features:check` |
+| Unit test | `yarn test` (node:test) |
+| Prisma schema hợp lệ; đổi schema phải sửa `docs/DATABASE.md`; không sửa migration đã có | CI job `verify` / `guards` |
+| Không commit `.env*`, `.pem`; PR title theo Conventional Commits | CI job `guards` |
+| Lỗ hổng dependency mức high trở lên (production) | CI job `audit` |
 
 ## Khi không chắc
 

@@ -1,0 +1,59 @@
+{
+  "$comment": "Nguồn sự thật cho bản đồ tính năng. Sửa file này rồi chạy `yarn features:render`. Trạng thái: planned (chưa có code) | implemented (có code, chưa có test chứng minh) | done (có code + test, mọi tiêu chí trong SPEC.md đã kiểm chứng). Đường dẫn tính từ thư mục server/.",
+  "features": {
+    "F-AU-01": { "status": "implemented", "endpoints": ["POST /auth/register"], "files": ["routes/auth.routes.js", "controllers/auth.controller.js", "services/auth.service.js", "requests/auth.request.js"], "tests": [] },
+    "F-AU-02": { "status": "implemented", "endpoints": ["POST /auth/login", "GET /auth/me"], "files": ["routes/auth.routes.js", "services/auth.service.js", "middlewares/auth.middleware.js", "middlewares/rate-limit.middleware.js"], "tests": [] },
+    "F-AU-03": { "status": "implemented", "endpoints": ["POST /auth/refresh"], "files": ["services/auth.service.js", "middlewares/origin.middleware.js", "utils/token.util.js"], "tests": [] },
+    "F-AU-04": { "status": "implemented", "endpoints": ["POST /auth/logout"], "files": ["services/auth.service.js", "middlewares/origin.middleware.js"], "tests": [] },
+    "F-AU-05": { "status": "implemented", "endpoints": ["POST /auth/forgot-password", "POST /auth/reset-password"], "files": ["services/auth.service.js", "utils/mail.util.js"], "tests": [] },
+    "F-AU-06": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+
+    "F-NV-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-NV-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-NV-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-NV-04": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-NV-05": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-NV-06": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+
+    "F-CR-01": { "status": "planned", "endpoinĐại Chu Viết Sách Người, Nữ Đế Là Ta Fan Ruộtts": [], "files": [], "tests": [] },
+    "F-CR-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-CR-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-CR-04": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-CR-05": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-CR-06": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-CR-07": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+
+    "F-TR-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-TR-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-TR-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-TR-04": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-TR-05": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-TR-06": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-TR-07": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-TR-08": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+
+    "F-GL-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-GL-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-GL-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-GL-04": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+
+    "F-WF-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-WF-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-WF-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+
+    "F-RD-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-RD-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-RD-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-RD-04": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-RD-05": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-RD-06": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+
+    "F-EX-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-EX-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+
+    "F-AD-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-AD-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-AD-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-AD-04": { "status": "planned", "endpoints": [], "files": [], "tests": [] }
+  }
+}

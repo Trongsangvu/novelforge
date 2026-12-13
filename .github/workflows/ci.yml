@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: server
+
+jobs:
+  verify:
+    name: lint · features · test · schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: yarn
+          cache-dependency-path: server/yarn.lock
+      - run: corepack enable
+      - run: yarn install --immutable
+      - name: Lint (architecture rules, zero warnings)
+        run: yarn lint
+      - name: Feature map matches SPEC.md, API.md and routes
+        run: yarn features:check
+      - name: Tests
+        run: yarn test
+      - name: Prisma schema is valid
+        run: yarn prisma validate
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+
+  guards:
+    name: repo guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: No committed env files or private keys
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env(\..+)?$|\.pem$' | grep -v '\.example$' || true)
+          if [ -n "$bad" ]; then echo "Forbidden files tracked:"; echo "$bad"; exit 1; fi
+      - name: Existing migrations are immutable
+        if: github.event_name == 'pull_request'
+        run: |
+          changed=$(git diff --name-status --diff-filter=MDR "origin/${{ github.base_ref }}...HEAD" -- 'server/prisma/migrations/**' || true)
+          if [ -n "$changed" ]; then echo "Do not edit/delete/rename existing migrations:"; echo "$changed"; exit 1; fi
+      - name: Schema change requires docs/DATABASE.md update
+        if: github.event_name == 'pull_request'
+        run: |
+          files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+          if echo "$files" | grep -q '^server/prisma/schema/' && ! echo "$files" | grep -q '^docs/DATABASE.md$'; then
+            echo "server/prisma/schema changed without docs/DATABASE.md"; exit 1
+          fi
+      - name: PR title is a Conventional Commit
+        if: github.event_name == 'pull_request'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "$TITLE" | grep -Eq '^(feat|fix|docs|refactor|test|chore|ci|perf|build)(\([A-Za-z0-9-]+\))?!?: .+' \
+            || { echo "PR title must look like: feat(F-TR-03): short description"; exit 1; }
+
+  audit:
+    name: dependency audit (high+)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: corepack enable
+      - run: yarn npm audit --environment production --severity high

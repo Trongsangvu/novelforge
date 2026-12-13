@@ -1,0 +1,55 @@
+<!-- Sinh tự động từ docs/features.json bằng `yarn features:render`. Không sửa tay. -->
+# Bản đồ tính năng
+
+Tổng 46: ✅ done 0 · 🟨 implemented 5 · ⬜ planned 41
+
+`implemented` = có code nhưng chưa có test chứng minh tiêu chí chấp nhận. Chỉ nâng lên `done` khi test đã có (xem mục Kiểm chứng trong AGENTS.md).
+
+| Mã | Chức năng | Trạng thái | Endpoint | Test |
+| --- | --- | --- | --- | --- |
+| F-AU-01 | Đăng ký bằng email, mật khẩu | 🟨 implemented | `POST /auth/register` |  |
+| F-AU-02 | Đăng nhập | 🟨 implemented | `POST /auth/login`<br>`GET /auth/me` |  |
+| F-AU-03 | Làm mới phiên | 🟨 implemented | `POST /auth/refresh` |  |
+| F-AU-04 | Đăng xuất | 🟨 implemented | `POST /auth/logout` |  |
+| F-AU-05 | Quên / đặt lại mật khẩu | 🟨 implemented | `POST /auth/forgot-password`<br>`POST /auth/reset-password` |  |
+| F-AU-06 | Admin đổi vai trò, khóa tài khoản | ⬜ planned |  |  |
+| F-NV-01 | Tạo truyện thủ công | ⬜ planned |  |  |
+| F-NV-02 | Sửa thông tin, tải ảnh bìa | ⬜ planned |  |  |
+| F-NV-03 | Xóa truyện | ⬜ planned |  |  |
+| F-NV-04 | Danh sách truyện (dashboard) | ⬜ planned |  |  |
+| F-NV-05 | Gán dịch giả, biên tập viên | ⬜ planned |  |  |
+| F-NV-06 | Cấu hình truyện | ⬜ planned |  |  |
+| F-CR-01 | Xem trước từ URL | ⬜ planned |  |  |
+| F-CR-02 | Tạo truyện từ URL | ⬜ planned |  |  |
+| F-CR-03 | Crawl nội dung chương | ⬜ planned |  |  |
+| F-CR-04 | Làm sạch nội dung | ⬜ planned |  |  |
+| F-CR-05 | Phát hiện thay đổi | ⬜ planned |  |  |
+| F-CR-06 | Kiểm tra chương mới theo lịch | ⬜ planned |  |  |
+| F-CR-07 | Nguồn dự phòng | ⬜ planned |  |  |
+| F-TR-01 | Dịch AI một hoặc nhiều chương | ⬜ planned |  |  |
+| F-TR-02 | Áp dụng glossary | ⬜ planned |  |  |
+| F-TR-03 | Dịch lại một đoạn | ⬜ planned |  |  |
+| F-TR-04 | Translation Editor song ngữ | ⬜ planned |  |  |
+| F-TR-05 | Phiên bản | ⬜ planned |  |  |
+| F-TR-06 | Gợi ý thuật ngữ mới | ⬜ planned |  |  |
+| F-TR-07 | Chuyển provider dự phòng | ⬜ planned |  |  |
+| F-TR-08 | Theo dõi chi phí | ⬜ planned |  |  |
+| F-GL-01 | CRUD thuật ngữ | ⬜ planned |  |  |
+| F-GL-02 | Thêm từ editor | ⬜ planned |  |  |
+| F-GL-03 | Nhập / xuất | ⬜ planned |  |  |
+| F-GL-04 | Duyệt gợi ý AI | ⬜ planned |  |  |
+| F-WF-01 | Gửi duyệt | ⬜ planned |  |  |
+| F-WF-02 | Duyệt / trả lại | ⬜ planned |  |  |
+| F-WF-03 | Xuất bản | ⬜ planned |  |  |
+| F-RD-01 | Trang chủ | ⬜ planned |  |  |
+| F-RD-02 | Trang truyện | ⬜ planned |  |  |
+| F-RD-03 | Trang đọc chương | ⬜ planned |  |  |
+| F-RD-04 | Lưu vị trí đọc | ⬜ planned |  |  |
+| F-RD-05 | Bookmark, lịch sử | ⬜ planned |  |  |
+| F-RD-06 | SEO | ⬜ planned |  |  |
+| F-EX-01 | Xuất EPUB / PDF / TXT | ⬜ planned |  |  |
+| F-EX-02 | Giới hạn | ⬜ planned |  |  |
+| F-AD-01 | Danh sách job | ⬜ planned |  |  |
+| F-AD-02 | Chạy lại job lỗi | ⬜ planned |  |  |
+| F-AD-03 | Quản lý nguồn crawl | ⬜ planned |  |  |
+| F-AD-04 | Thông báo | ⬜ planned |  |  |
