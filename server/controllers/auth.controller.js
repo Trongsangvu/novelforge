@@ -1,6 +1,7 @@
 import { config } from "../configs/constants.js";
 import { Http } from "../configs/response.js";
 import authService from "../services/auth.service.js";
+import { mails } from "../templates/mail.template.js";
 import { sendMailInBackground } from "../utils/mail.util.js";
 import { durationToMs } from "../utils/token.util.js";
 
@@ -78,13 +79,10 @@ const forgotPassword = async (req, res) => {
   if (reset) {
     sendMailInBackground({
       to: reset.user.email,
-      subject: "Đặt lại mật khẩu novelforge",
-      text: `Xin chào ${reset.user.displayName},
-
-Đặt lại mật khẩu (link hết hạn sau 30 phút):
-${config.webOrigin}/reset-password?token=${reset.token}
-
-Nếu bạn không yêu cầu, hãy bỏ qua email này.`,
+      ...mails.passwordReset({
+        displayName: reset.user.displayName,
+        link: `${config.webOrigin}/reset-password?token=${reset.token}`,
+      }),
     });
   }
 

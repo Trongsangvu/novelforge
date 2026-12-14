@@ -1,9 +1,14 @@
-// Error codes returned in `error.code` (see docs/API.md).
 export const errors = Object.freeze({
   VALIDATION_ERROR: { status: 400, message: "Dữ liệu không hợp lệ" },
-  TOKEN_INVALID: { status: 400, message: "Liên kết không hợp lệ hoặc đã hết hạn" },
+  TOKEN_INVALID: {
+    status: 400,
+    message: "Liên kết không hợp lệ hoặc đã hết hạn",
+  },
   UNAUTHENTICATED: { status: 401, message: "Cần đăng nhập" },
-  INVALID_CREDENTIALS: { status: 401, message: "Email hoặc mật khẩu không đúng" },
+  INVALID_CREDENTIALS: {
+    status: 401,
+    message: "Email hoặc mật khẩu không đúng",
+  },
   GOOGLE_TOKEN_INVALID: {
     status: 401,
     message: "Tài khoản Google không hợp lệ hoặc chưa xác minh email",
