@@ -43,6 +43,11 @@ const login = async (req, res) => {
   return sendSession(res, session);
 };
 
+const googleLogin = async (req, res) => {
+  const session = await authService.loginWithGoogle(req.validatedBody.idToken);
+  return sendSession(res, session);
+};
+
 const refresh = async (req, res) => {
   try {
     const session = await authService.refresh(req.cookies[COOKIE_NAME]);
@@ -94,6 +99,7 @@ const resetPassword = async (req, res) => {
 export default {
   register,
   login,
+  googleLogin,
   refresh,
   logout,
   me,

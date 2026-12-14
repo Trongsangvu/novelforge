@@ -4,6 +4,10 @@ export const errors = Object.freeze({
   TOKEN_INVALID: { status: 400, message: "Liên kết không hợp lệ hoặc đã hết hạn" },
   UNAUTHENTICATED: { status: 401, message: "Cần đăng nhập" },
   INVALID_CREDENTIALS: { status: 401, message: "Email hoặc mật khẩu không đúng" },
+  GOOGLE_TOKEN_INVALID: {
+    status: 401,
+    message: "Tài khoản Google không hợp lệ hoặc chưa xác minh email",
+  },
   ACCOUNT_LOCKED: { status: 403, message: "Tài khoản đã bị khóa" },
   FORBIDDEN: {
     status: 403,
@@ -23,6 +27,10 @@ export const errors = Object.freeze({
   RATE_LIMITED: {
     status: 429,
     message: "Quá nhiều yêu cầu, vui lòng thử lại sau",
+  },
+  GOOGLE_LOGIN_DISABLED: {
+    status: 503,
+    message: "Đăng nhập bằng Google chưa được cấu hình",
   },
   INTERNAL_ERROR: { status: 500, message: "Lỗi hệ thống" },
 });

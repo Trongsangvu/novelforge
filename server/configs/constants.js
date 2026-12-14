@@ -59,6 +59,7 @@ const envSchema = z.object({
     .pipe(z.email().max(254))
     .optional(),
   SEED_ADMIN_PASSWORD: z.string().min(12).max(128).optional(),
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   SENTRY_DSN: z.url().optional(),
 });
 
@@ -126,5 +127,6 @@ export const config = deepFreeze({
     email: env.SEED_ADMIN_EMAIL,
     password: env.SEED_ADMIN_PASSWORD,
   },
+  google: { clientId: env.GOOGLE_CLIENT_ID },
   sentryDsn: env.SENTRY_DSN,
 });

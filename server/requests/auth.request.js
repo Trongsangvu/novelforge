@@ -20,6 +20,12 @@ export const loginRequest = z.object({
   params: empty,
 });
 
+export const googleLoginRequest = z.object({
+  body: z.object({ idToken: z.string().min(20).max(4096) }),
+  query: empty,
+  params: empty,
+});
+
 export const forgotPasswordRequest = z.object({
   body: z.object({ email }),
   query: empty,

@@ -1,7 +1,7 @@
 <!-- Sinh tự động từ docs/features.json bằng `yarn features:render`. Không sửa tay. -->
 # Bản đồ tính năng
 
-Tổng 46: ✅ done 0 · 🟨 implemented 5 · ⬜ planned 41
+Tổng 47: ✅ done 0 · 🟨 implemented 6 · ⬜ planned 41
 
 `implemented` = có code nhưng chưa có test chứng minh tiêu chí chấp nhận. Chỉ nâng lên `done` khi test đã có (xem mục Kiểm chứng trong AGENTS.md).
 
@@ -12,6 +12,7 @@ Tổng 46: ✅ done 0 · 🟨 implemented 5 · ⬜ planned 41
 | F-AU-03 | Làm mới phiên | 🟨 implemented | `POST /auth/refresh` |  |
 | F-AU-04 | Đăng xuất | 🟨 implemented | `POST /auth/logout` |  |
 | F-AU-05 | Quên / đặt lại mật khẩu | 🟨 implemented | `POST /auth/forgot-password`<br>`POST /auth/reset-password` |  |
+| F-AU-07 | Đăng nhập bằng Google | 🟨 implemented | `POST /auth/google` |  |
 | F-AU-06 | Admin đổi vai trò, khóa tài khoản | ⬜ planned |  |  |
 | F-NV-01 | Tạo truyện thủ công | ⬜ planned |  |  |
 | F-NV-02 | Sửa thông tin, tải ảnh bìa | ⬜ planned |  |  |

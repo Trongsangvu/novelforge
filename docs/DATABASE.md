@@ -38,7 +38,7 @@ erDiagram
 
 | Bảng | Vai trò |
 | --- | --- |
-| `User` | Tài khoản, vai trò (ADMIN, EDITOR, TRANSLATOR, READER) |
+| `User` | Tài khoản, vai trò (ADMIN, EDITOR, TRANSLATOR, READER). `passwordHash` null nếu chỉ đăng nhập bằng Google; `googleId` (duy nhất) là `sub` của tài khoản Google |
 | `RefreshToken` | Refresh token đã hash, để thu hồi khi đăng xuất |
 | `PasswordResetToken` | Token đặt lại mật khẩu đã hash, dùng một lần, hết hạn sau 30 phút |
 | `Novel` | Truyện: tên gốc, tên dịch, tác giả, bìa, trạng thái |
@@ -140,7 +140,8 @@ enum JobStatus {
 model User {
   id           String     @id @default(cuid())
   email        String     @unique
-  passwordHash String
+  passwordHash String?
+  googleId     String?    @unique
   displayName  String
   role         Role       @default(READER)
   status       UserStatus @default(ACTIVE)

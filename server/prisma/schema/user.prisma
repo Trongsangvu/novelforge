@@ -17,7 +17,8 @@ enum UserStatus {
 model User {
   id           String     @id @default(cuid())
   email        String     @unique
-  passwordHash String     @map("password_hash")
+  passwordHash String?    @map("password_hash")
+  googleId     String?    @unique @map("google_id")
   displayName  String     @map("display_name")
   role         Role       @default(READER)
   status       UserStatus @default(ACTIVE)

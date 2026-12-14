@@ -7,6 +7,7 @@ import { rateLimit } from "../middlewares/rate-limit.middleware.js";
 import { validateRequest } from "../middlewares/validate.middleware.js";
 import {
   forgotPasswordRequest,
+  googleLoginRequest,
   loginRequest,
   registerRequest,
   resetPasswordRequest,
@@ -26,6 +27,13 @@ router.post(
   rateLimit("auth.login", { perIp: 20, perEmail: 5 }),
   validateRequest(loginRequest),
   authController.login,
+);
+
+router.post(
+  "/google",
+  rateLimit("auth.google", { perIp: 20 }),
+  validateRequest(googleLoginRequest),
+  authController.googleLogin,
 );
 
 router.post(

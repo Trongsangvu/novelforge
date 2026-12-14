@@ -2,6 +2,7 @@ import { config } from "../configs/constants.js";
 import prisma from "../configs/prisma-client.js";
 import { AppError } from "../utils/app-error.js";
 import { logger } from "../utils/log.util.js";
+import { verifyGoogleIdToken } from "../utils/google.util.js";
 import { signAccessToken } from "../utils/jwt.util.js";
 import {
   hashPassword,
@@ -76,7 +77,10 @@ const login = async ({ email, password }) => {
     throw new AppError("INVALID_CREDENTIALS");
   }
 
-  const isValidPassword = await verifyPassword(user.passwordHash, password);
+  // Google-only accounts have no password: same response as a wrong password.
+  const isValidPassword =
+    user.passwordHash !== null &&
+    (await verifyPassword(user.passwordHash, password));
 
   if (!isValidPassword) {
     logger.warn({ userId: user.id }, "[Auth] Login failed: wrong password");
@@ -89,6 +93,51 @@ const login = async ({ email, password }) => {
   }
 
   logger.info({ userId: user.id }, "[Auth] Login");
+  return startSession(user);
+};
+
+const loginWithGoogle = async (idToken, verify = verifyGoogleIdToken) => {
+  const profile = await verify(idToken);
+
+  if (!profile.emailVerified || !profile.email) {
+    logger.warn("[Auth] Google login rejected: email not verified");
+    throw new AppError("GOOGLE_TOKEN_INVALID");
+  }
+
+  const email = profile.email.toLowerCase();
+  let user = await users.findUnique({ where: { googleId: profile.sub } });
+
+  if (!user) {
+    user = await users.findUnique({ where: { email } });
+
+    if (user) {
+      // Google verified this email, so the existing account can be linked safely.
+      user = await users.update({
+        where: { id: user.id },
+        data: { googleId: profile.sub },
+      });
+      logger.info({ userId: user.id }, "[Auth] Google account linked");
+    } else {
+      const displayName = (profile.name || email.split("@")[0])
+        .trim()
+        .slice(0, 60);
+
+      user = await users.create({
+        data: { email, googleId: profile.sub, displayName },
+      });
+      logger.info({ userId: user.id }, "[Auth] Registered via Google");
+    }
+  }
+
+  if (user.status !== "ACTIVE") {
+    logger.warn(
+      { userId: user.id },
+      "[Auth] Google login blocked: account locked",
+    );
+    throw new AppError("ACCOUNT_LOCKED");
+  }
+
+  logger.info({ userId: user.id }, "[Auth] Google login");
   return startSession(user);
 };
 
@@ -232,6 +281,7 @@ const resetPassword = async ({ token, password }) => {
 export default {
   register,
   login,
+  loginWithGoogle,
   refresh,
   logout,
   findActiveUser,

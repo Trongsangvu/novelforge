@@ -52,6 +52,7 @@ Danh sách có phân trang:
 | 400 | `TOKEN_INVALID` | Token đặt lại mật khẩu sai, hết hạn hoặc đã dùng |
 | 401 | `UNAUTHENTICATED` | Thiếu hoặc sai token |
 | 401 | `INVALID_CREDENTIALS` | Sai email hoặc mật khẩu |
+| 401 | `GOOGLE_TOKEN_INVALID` | Google ID token không hợp lệ hoặc email chưa xác minh |
 | 403 | `ACCOUNT_LOCKED` | Tài khoản bị khóa |
 | 403 | `ORIGIN_NOT_ALLOWED` | `Origin` không phải `WEB_ORIGIN` (bắt buộc với `/auth/refresh`, `/auth/logout`) |
 | 403 | `FORBIDDEN` | Không đủ quyền |
@@ -59,6 +60,7 @@ Danh sách có phân trang:
 | 409 | `CONFLICT` | Trùng (email, slug, thuật ngữ, job đang chạy) |
 | 422 | `UNSUPPORTED_SOURCE` | URL crawl không có adapter |
 | 429 | `RATE_LIMITED` | Vượt giới hạn |
+| 503 | `GOOGLE_LOGIN_DISABLED` | Chưa cấu hình `GOOGLE_CLIENT_ID` |
 | 500 | `INTERNAL_ERROR` | Lỗi server |
 
 ### Job
@@ -79,6 +81,7 @@ Theo dõi bằng `GET /admin/jobs/:id` hoặc SSE `GET /admin/jobs/:id/stream`.
 | --- | --- | --- | --- |
 | POST | `/auth/register` | Public | Đăng ký (vai trò Reader) |
 | POST | `/auth/login` | Public | Đăng nhập |
+| POST | `/auth/google` | Public | Đăng nhập bằng Google (ID token), tự tạo tài khoản Reader nếu chưa có |
 | POST | `/auth/refresh` | Cookie | Lấy access token mới, xoay refresh token |
 | POST | `/auth/logout` | Cookie | Thu hồi refresh token hiện tại (idempotent, không cần access token còn hạn) |
 | POST | `/auth/forgot-password` | Public | Gửi email đặt lại mật khẩu |
@@ -103,6 +106,7 @@ Theo dõi bằng `GET /admin/jobs/:id` hoặc SSE `GET /admin/jobs/:id/stream`.
 Chi tiết khác (đều trả `{ data }`):
 
 - `POST /auth/register` body `{ email, password (8–128 ký tự), displayName }` → `201`, cùng dạng với login và đặt cookie `nf_refresh`; email trùng → `409 CONFLICT`.
+- `POST /auth/google` body `{ idToken }` (Google ID token lấy từ Google Identity Services ở frontend) → `200`, cùng dạng với login và đặt cookie `nf_refresh`. Token sai/hết hạn/sai client ID hoặc email Google chưa xác minh → `401 GOOGLE_TOKEN_INVALID`; tài khoản bị khóa → `403 ACCOUNT_LOCKED`; chưa cấu hình `GOOGLE_CLIENT_ID` → `503 GOOGLE_LOGIN_DISABLED`. Email đã có tài khoản thì được liên kết với Google; tài khoản tạo bằng Google không có mật khẩu (dùng quên mật khẩu để đặt nếu cần). Rate limit 20/IP/phút.
 - `POST /auth/login`, `POST /auth/refresh` đặt cookie `nf_refresh`; refresh xoay vòng, dùng lại token đã xoay → thu hồi mọi phiên của người dùng và trả `401`.
 - `GET /auth/me` → `{ user }`.
 - `POST /auth/forgot-password` body `{ email }` luôn trả `{ accepted: true }`; link đặt lại hết hạn sau 30 phút. `POST /auth/reset-password` body `{ token, password }` → `{ reset: true }` và thu hồi mọi phiên.
