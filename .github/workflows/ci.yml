@@ -31,14 +31,16 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: yarn
-          cache-dependency-path: server/yarn.lock
 
-      - name: Enable Corepack
-        run: corepack enable
-
-      - name: Verify Yarn version
+      - name: Setup Corepack and Yarn
         run: |
+          npm install --global corepack
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      - name: Verify package manager
+        run: |
+          node --version
           yarn --version
           test "$(yarn --version)" = "4.18.0"
 
@@ -142,11 +144,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: yarn
-          cache-dependency-path: server/yarn.lock
 
-      - name: Enable Corepack
-        run: corepack enable
+      - name: Setup Corepack and Yarn
+        run: |
+          npm install --global corepack
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      - name: Verify package manager
+        run: |
+          yarn --version
+          test "$(yarn --version)" = "4.18.0"
 
       - name: Install dependencies
         run: yarn install --immutable
