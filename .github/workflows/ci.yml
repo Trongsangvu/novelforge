@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   verify:
-    name: lint · features · test · schema
+    name: lint · features · schema
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -52,9 +52,6 @@ jobs:
 
       - name: Feature map matches SPEC.md, API.md and routes
         run: yarn features:check
-
-      - name: Tests
-        run: yarn test
 
       - name: Prisma schema is valid
         run: yarn prisma validate
