@@ -48,7 +48,7 @@ model ChapterContent {
   chapterId String   @id @map("chapter_id")
   rawHtml   String?  @map("raw_html")
   cleanText String   @map("clean_text")
-  hash      String // sha256 của cleanText
+  hash      String
   charCount Int      @map("char_count")
   crawledAt DateTime @default(now()) @map("crawled_at")
   chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
@@ -60,9 +60,9 @@ model Translation {
   id           String   @id @default(cuid())
   chapterId    String   @map("chapter_id")
   version      Int
-  content      Json // tài liệu TipTap
-  plainText    String   @map("plain_text") // để tìm kiếm và xuất TXT
-  provider     String? // null nếu người dịch tay
+  content      Json
+  plainText    String   @map("plain_text")
+  provider     String?
   model        String?
   translatorId String?  @map("translator_id")
   isCurrent    Boolean  @default(false) @map("is_current")
@@ -80,12 +80,12 @@ model Translation {
 model GlossaryTerm {
   id        String       @id @default(cuid())
   novelId   String       @map("novel_id")
-  source    String // tiếng Trung
-  target    String // tiếng Việt
+  source    String
+  target    String
   hanViet   String?      @map("han_viet")
   category  TermCategory @default(OTHER)
   note      String?
-  approved  Boolean      @default(true) // false = AI gợi ý, chờ duyệt
+  approved  Boolean      @default(true)
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
   novel     Novel        @relation(fields: [novelId], references: [id], onDelete: Cascade)

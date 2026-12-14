@@ -20,11 +20,11 @@ model Novel {
   slug            String      @unique
   author          String?
   description     String?
-  coverKey        String?     @map("cover_key") // key trên R2
+  coverKey        String?     @map("cover_key") // key on R2
   status          NovelStatus @default(ONGOING)
   autoTranslate   Boolean     @default(false) @map("auto_translate")
   defaultProvider String?     @map("default_provider") // "gemini", "claude"...
-  style           String? // "tiên hiệp", "đô thị"... đưa vào prompt
+  style           String?
   createdAt       DateTime    @default(now()) @map("created_at")
   updatedAt       DateTime    @updatedAt @map("updated_at")
 
@@ -75,7 +75,7 @@ model Source {
   id          String        @id @default(cuid())
   name        String
   baseUrl     String        @unique @map("base_url")
-  adapterKey  String        @map("adapter_key") // khớp với key trong integrations/sources/registry.js
+  adapterKey  String        @map("adapter_key")
   enabled     Boolean       @default(true)
   rateLimitMs Int           @default(2000) @map("rate_limit_ms")
   createdAt   DateTime      @default(now()) @map("created_at")
@@ -90,7 +90,7 @@ model NovelSource {
   sourceId      String    @map("source_id")
   sourceUrl     String    @map("source_url")
   isPrimary     Boolean   @default(true) @map("is_primary")
-  watching      Boolean   @default(true) // có kiểm tra chương mới theo lịch không
+  watching      Boolean   @default(true)
   lastCheckedAt DateTime? @map("last_checked_at")
   novel         Novel     @relation(fields: [novelId], references: [id], onDelete: Cascade)
   source        Source    @relation(fields: [sourceId], references: [id])

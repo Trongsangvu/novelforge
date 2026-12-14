@@ -13,7 +13,7 @@ model ReadingProgress {
   userId    String   @map("user_id")
   novelId   String   @map("novel_id")
   chapterId String   @map("chapter_id")
-  position  Float    @default(0) // 0..1, tỉ lệ cuộn trong chương
+  position  Float    @default(0) // 0..1, scroll ratio in the chapter
   updatedAt DateTime @updatedAt @map("updated_at")
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   novel     Novel    @relation(fields: [novelId], references: [id], onDelete: Cascade)

@@ -34,13 +34,13 @@ model ExportFile {
 }
 
 model Job {
-  id         String    @id // trùng jobId của BullMQ
+  id         String    @id
   queue      String
   type       String
   status     JobStatus @default(QUEUED)
   payload    Json
   attempts   Int       @default(0)
-  progress   Int       @default(0) // 0..100
+  progress   Int       @default(0)
   error      String?
   createdBy  String?   @map("created_by")
   createdAt  DateTime  @default(now()) @map("created_at")
@@ -57,7 +57,7 @@ model AiUsage {
   provider  String
   model     String?
   novelId   String? @map("novel_id")
-  month     String // "2026-12"
+  month     String
   inTokens  Int     @default(0) @map("in_tokens")
   outTokens Int     @default(0) @map("out_tokens")
   requests  Int     @default(0)
