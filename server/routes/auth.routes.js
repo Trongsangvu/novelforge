@@ -1,7 +1,7 @@
 import express from "express";
 
 import authController from "../controllers/auth.controller.js";
-import { authenticate } from "../middlewares/auth.middleware.js";
+import { allTokenRequired } from "../middlewares/auth.middleware.js";
 import { originRequired } from "../middlewares/origin.middleware.js";
 import { rateLimit } from "../middlewares/rate-limit.middleware.js";
 import { validateRequest } from "../middlewares/validate.middleware.js";
@@ -66,7 +66,7 @@ router.post(
 
 router.get(
   "/me",
-  authenticate,
+  allTokenRequired,
   authController.me,
 );
 

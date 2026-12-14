@@ -45,7 +45,7 @@ Trước khi báo xong, chạy `yarn verify` (= `yarn lint` + `yarn features:che
 configs/        env (Zod), prisma client, redis, r2, danh sách AI provider
 controllers/    nhận request → gọi service → trả response
 routes/         khai báo endpoint /api/v1/*, routes/index.js gắn mọi router
-middlewares/    authenticate, authorize, validate, rateLimit, errorHandler
+middlewares/    tokenRequired, validate, rateLimit, errorHandler
 requests/       Zod schema cho body/query
 services/       nghiệp vụ, dùng chung cho controller và worker
 integrations/
@@ -68,7 +68,7 @@ worker.js       entry tiến trình worker
 
 ### Kiến trúc
 
-1. **Luồng request:** `routes` → `middlewares` (`authenticate`, `authorize`, `validate`) → `controllers` → `services` → Prisma. Không bỏ qua tầng nào.
+1. **Luồng request:** `routes` → `middlewares` (`tokenRequired`, `validate`) → `controllers` → `services` → Prisma. Không bỏ qua tầng nào.
 2. **Service không biết HTTP:** không nhận `req`, `res`, không gọi `res.json`. Nhận tham số thuần, trả dữ liệu hoặc ném `AppError`. Worker gọi lại đúng các service này.
 3. **Controller không gọi Prisma** và không chứa nghiệp vụ. Chỉ lấy input đã validate, gọi service, trả `{ data }`.
 4. **Việc chạy lâu** (crawl, dịch nhiều chương, xuất file) phải đi qua queue: controller gọi hàm trong `queues/`, trả `202` kèm `jobId`. Không chạy đồng bộ trong request.
@@ -86,7 +86,7 @@ worker.js       entry tiến trình worker
 
 - Base `/api/v1`. Thành công: `{ data }` hoặc `{ data, meta }`. Lỗi: `{ error: { code, message, details } }` qua `errorHandler`.
 - Mọi endpoint có body/query phải có schema Zod trong `requests/` và dùng middleware `validate`.
-- Mọi endpoint `/admin/*` phải có `authenticate` + `authorize(...)`. Quyền theo truyện (Translator chỉ sửa truyện được gán) kiểm tra trong service bằng `NovelAssignee`.
+- Mọi endpoint `/admin/*` phải có `tokenRequired(...roles)` (hoặc shortcut như `adminTokenRequired`). Quyền theo truyện (Translator chỉ sửa truyện được gán) kiểm tra trong service bằng `NovelAssignee`.
 - Thêm hoặc đổi endpoint → cập nhật `docs/API.md` trong cùng thay đổi.
 
 ### Database

@@ -342,7 +342,7 @@ Tiền tố `/api/v1`; mọi body và query được kiểm tra bằng Zod schem
 | Xuất file | `POST /exports`, `GET /exports/:id` (trả link R2 có hạn) | Reader trở lên |
 | Người dùng | `GET /admin/users`, `PATCH /admin/users/:id/role` | Admin |
 
-**Luồng một request**: `routes/novel.routes.js` → middlewares (`authenticate`, `authorize(...roles)`, `validate(requests/novel.request.js)`) → `controllers/novel.controller.js` → `services/novel.service.js` → Prisma. Một error handler chung trả về `{ error: { code, message, details } }`.
+**Luồng một request**: `routes/novel.routes.js` → middlewares (`tokenRequired(...roles)`, `validate(requests/novel.request.js)`) → `controllers/novel.controller.js` → `services/novel.service.js` → Prisma. Một error handler chung trả về `{ error: { code, message, details } }`.
 
 ## Frontend (Next.js)
 
@@ -416,7 +416,7 @@ novelforge-server/
   configs/          # env, prisma client, redis, r2, danh sách AI provider
   controllers/      # novel, chapter, translation, glossary, crawl, export, auth, user, reader, job
   routes/           # khai báo endpoint /api/v1/*, index.js gắn mọi router
-  middlewares/      # authenticate, authorize, validate, rateLimit, errorHandler
+  middlewares/      # tokenRequired, validate, rateLimit, errorHandler
   requests/         # Zod schema cho body/query của từng endpoint
   services/         # nghiệp vụ, dùng chung cho controller và worker
   integrations/
