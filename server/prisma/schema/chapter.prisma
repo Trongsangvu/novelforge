@@ -5,6 +5,8 @@ enum ChapterStatus {
   EDITING
   REVIEW
   PUBLISHED
+
+  @@map("chapter_status")
 }
 
 enum TermCategory {
@@ -15,21 +17,23 @@ enum TermCategory {
   ITEM
   TITLE
   OTHER
+
+  @@map("term_category")
 }
 
 model Chapter {
   id            String        @id @default(cuid())
-  novelId       String
+  novelId       String        @map("novel_id")
   number        Int
-  originalTitle String?
+  originalTitle String?       @map("original_title")
   title         String?
   status        ChapterStatus @default(RAW)
-  sourceUrl     String?
-  publishedAt   DateTime?
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  sourceUrl     String?       @map("source_url")
+  publishedAt   DateTime?     @map("published_at")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
 
-  novel        Novel           @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  novel        Novel             @relation(fields: [novelId], references: [id], onDelete: Cascade)
   content      ChapterContent?
   translations Translation[]
   progresses   ReadingProgress[]
@@ -37,51 +41,56 @@ model Chapter {
   @@unique([novelId, number])
   @@index([novelId, status])
   @@index([novelId, publishedAt])
+  @@map("chapters")
 }
 
 model ChapterContent {
-  chapterId String   @id
-  rawHtml   String?
-  cleanText String
-  hash      String   // sha256 của cleanText
-  charCount Int
-  crawledAt DateTime @default(now())
+  chapterId String   @id @map("chapter_id")
+  rawHtml   String?  @map("raw_html")
+  cleanText String   @map("clean_text")
+  hash      String // sha256 của cleanText
+  charCount Int      @map("char_count")
+  crawledAt DateTime @default(now()) @map("crawled_at")
   chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@map("chapter_contents")
 }
 
 model Translation {
   id           String   @id @default(cuid())
-  chapterId    String
+  chapterId    String   @map("chapter_id")
   version      Int
-  content      Json     // tài liệu TipTap
-  plainText    String   // để tìm kiếm và xuất TXT
-  provider     String?  // null nếu người dịch tay
+  content      Json // tài liệu TipTap
+  plainText    String   @map("plain_text") // để tìm kiếm và xuất TXT
+  provider     String? // null nếu người dịch tay
   model        String?
-  translatorId String?
-  isCurrent    Boolean  @default(false)
+  translatorId String?  @map("translator_id")
+  isCurrent    Boolean  @default(false) @map("is_current")
   note         String?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime @default(now()) @map("created_at")
 
   chapter    Chapter @relation(fields: [chapterId], references: [id], onDelete: Cascade)
   translator User?   @relation(fields: [translatorId], references: [id], onDelete: SetNull)
 
   @@unique([chapterId, version])
   @@index([chapterId, isCurrent])
+  @@map("translations")
 }
 
 model GlossaryTerm {
   id        String       @id @default(cuid())
-  novelId   String
-  source    String       // tiếng Trung
-  target    String       // tiếng Việt
-  hanViet   String?
+  novelId   String       @map("novel_id")
+  source    String // tiếng Trung
+  target    String // tiếng Việt
+  hanViet   String?      @map("han_viet")
   category  TermCategory @default(OTHER)
   note      String?
   approved  Boolean      @default(true) // false = AI gợi ý, chờ duyệt
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @updatedAt
+  createdAt DateTime     @default(now()) @map("created_at")
+  updatedAt DateTime     @updatedAt @map("updated_at")
   novel     Novel        @relation(fields: [novelId], references: [id], onDelete: Cascade)
 
   @@unique([novelId, source])
   @@index([novelId, approved])
+  @@map("glossary_terms")
 }

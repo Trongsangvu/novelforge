@@ -2,27 +2,31 @@ enum NovelStatus {
   ONGOING
   COMPLETED
   PAUSED
+
+  @@map("novel_status")
 }
 
 enum AssigneeRole {
   TRANSLATOR
   EDITOR
+
+  @@map("assignee_role")
 }
 
 model Novel {
-  id            String      @id @default(cuid())
-  originalTitle String
-  title         String
-  slug          String      @unique
-  author        String?
-  description   String?
-  coverKey      String?     // key trên R2
-  status        NovelStatus @default(ONGOING)
-  autoTranslate Boolean     @default(false)
-  defaultProvider String?   // "gemini", "claude"...
-  style         String?     // "tiên hiệp", "đô thị"... đưa vào prompt
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
+  id              String      @id @default(cuid())
+  originalTitle   String      @map("original_title")
+  title           String
+  slug            String      @unique
+  author          String?
+  description     String?
+  coverKey        String?     @map("cover_key") // key trên R2
+  status          NovelStatus @default(ONGOING)
+  autoTranslate   Boolean     @default(false) @map("auto_translate")
+  defaultProvider String?     @map("default_provider") // "gemini", "claude"...
+  style           String? // "tiên hiệp", "đô thị"... đưa vào prompt
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
 
   genres     NovelGenre[]
   assignees  NovelAssignee[]
@@ -34,6 +38,7 @@ model Novel {
   progresses ReadingProgress[]
 
   @@index([status, updatedAt])
+  @@map("novels")
 }
 
 model Genre {
@@ -41,49 +46,56 @@ model Genre {
   name   String       @unique
   slug   String       @unique
   novels NovelGenre[]
+
+  @@map("genres")
 }
 
 model NovelGenre {
-  novelId String
-  genreId String
-  novel   Novel @relation(fields: [novelId], references: [id], onDelete: Cascade)
-  genre   Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+  novelId String @map("novel_id")
+  genreId String @map("genre_id")
+  novel   Novel  @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
 
   @@id([novelId, genreId])
+  @@map("novel_genres")
 }
 
 model NovelAssignee {
-  novelId String
-  userId  String
+  novelId String       @map("novel_id")
+  userId  String       @map("user_id")
   role    AssigneeRole
-  novel   Novel @relation(fields: [novelId], references: [id], onDelete: Cascade)
-  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  novel   Novel        @relation(fields: [novelId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([novelId, userId, role])
+  @@map("novel_assignees")
 }
 
 model Source {
   id          String        @id @default(cuid())
   name        String
-  baseUrl     String        @unique
-  adapterKey  String        // khớp với key trong integrations/sources/registry.js
+  baseUrl     String        @unique @map("base_url")
+  adapterKey  String        @map("adapter_key") // khớp với key trong integrations/sources/registry.js
   enabled     Boolean       @default(true)
-  rateLimitMs Int           @default(2000)
-  createdAt   DateTime      @default(now())
+  rateLimitMs Int           @default(2000) @map("rate_limit_ms")
+  createdAt   DateTime      @default(now()) @map("created_at")
   novels      NovelSource[]
+
+  @@map("sources")
 }
 
 model NovelSource {
   id            String    @id @default(cuid())
-  novelId       String
-  sourceId      String
-  sourceUrl     String
-  isPrimary     Boolean   @default(true)
+  novelId       String    @map("novel_id")
+  sourceId      String    @map("source_id")
+  sourceUrl     String    @map("source_url")
+  isPrimary     Boolean   @default(true) @map("is_primary")
   watching      Boolean   @default(true) // có kiểm tra chương mới theo lịch không
-  lastCheckedAt DateTime?
+  lastCheckedAt DateTime? @map("last_checked_at")
   novel         Novel     @relation(fields: [novelId], references: [id], onDelete: Cascade)
   source        Source    @relation(fields: [sourceId], references: [id])
 
   @@unique([novelId, sourceId])
   @@index([watching, lastCheckedAt])
+  @@map("novel_sources")
 }

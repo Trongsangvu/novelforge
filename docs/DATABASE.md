@@ -6,6 +6,7 @@ PostgreSQL 16, quản lý schema bằng Prisma. File schema: `prisma/schema.pris
 
 - Khóa chính dạng `cuid()` (chuỗi), không lộ thứ tự bản ghi.
 - Mọi bảng chính có `createdAt`, `updatedAt`.
+- Trong DB, tên bảng, cột, enum đều là `snake_case` (bảng số nhiều: `chapters`, `novel_sources`…), map bằng `@map`/`@@map` trong Prisma schema. Code JS và tài liệu này vẫn dùng tên model/field camelCase (`Chapter.novelId` = cột `chapters.novel_id`).
 - Nội dung gốc (`ChapterContent`) và bản dịch (`Translation`) tách bảng: một chương có nhiều phiên bản dịch, chỉ một bản `isCurrent = true`.
 - Xóa truyện → xóa dây chuyền (cascade) chương, nội dung, bản dịch, glossary.
 - Không lưu file trong DB: ảnh bìa và file xuất nằm ở Cloudflare R2, DB chỉ lưu key.

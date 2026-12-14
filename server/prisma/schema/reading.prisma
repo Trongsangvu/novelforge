@@ -1,23 +1,25 @@
 model Bookmark {
-  userId    String
-  novelId   String
-  createdAt DateTime @default(now())
+  userId    String   @map("user_id")
+  novelId   String   @map("novel_id")
+  createdAt DateTime @default(now()) @map("created_at")
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   novel     Novel    @relation(fields: [novelId], references: [id], onDelete: Cascade)
 
   @@id([userId, novelId])
+  @@map("bookmarks")
 }
 
 model ReadingProgress {
-  userId    String
-  novelId   String
-  chapterId String
+  userId    String   @map("user_id")
+  novelId   String   @map("novel_id")
+  chapterId String   @map("chapter_id")
   position  Float    @default(0) // 0..1, tỉ lệ cuộn trong chương
-  updatedAt DateTime @updatedAt
+  updatedAt DateTime @updatedAt @map("updated_at")
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   novel     Novel    @relation(fields: [novelId], references: [id], onDelete: Cascade)
   chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
 
   @@id([userId, novelId])
   @@index([userId, updatedAt])
+  @@map("reading_progresses")
 }
