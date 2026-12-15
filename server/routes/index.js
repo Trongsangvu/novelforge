@@ -6,6 +6,6 @@ import novelRoutes from "./novel.routes.js";
 const router = express.Router();
 
 router.use("/auth", authRoutes);
-router.use("/admin/novels", novelRoutes);
+router.use("/novels", novelRoutes);
 
 export default router;
