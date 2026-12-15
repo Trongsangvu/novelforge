@@ -15,6 +15,7 @@ const MAX_SLUG_ATTEMPTS = 5;
 // Chapter statuses that already have a translation (RAW / TRANSLATING do not).
 const TRANSLATED = ["MACHINE_TRANSLATED", "EDITING", "REVIEW", "PUBLISHED"];
 
+// True for Editor and Admin accounts, who can manage every novel.
 const isEditor = (actor) => {
   return actor.role === roles.admin || actor.role === roles.editor;
 };
@@ -37,6 +38,7 @@ const detailInclude = {
   },
 };
 
+// Shapes a DB novel for the API: hides coverKey, adds coverUrl, flattens genres and assignees.
 const present = ({ coverKey, genres, assignees, ...novel }) => ({
   ...novel,
   coverUrl: storage.publicObjectUrl(coverKey, novel.updatedAt),
@@ -46,6 +48,7 @@ const present = ({ coverKey, genres, assignees, ...novel }) => ({
   }),
 });
 
+// Turns per-status chapter counts into total / translated / published progress.
 const summarize = (counts) => {
   const byStatus = Object.fromEntries(counts.map((c) => [c.status, c.count]));
   const total = counts.reduce((sum, c) => sum + c.count, 0);
@@ -59,6 +62,7 @@ const summarize = (counts) => {
   };
 };
 
+// Counts chapters per status for each given novel id in a single query.
 const chapterCounts = async (novelIds) => {
   const rows = await prisma.chapter.groupBy({
     by: ["novelId", "status"],
@@ -78,6 +82,7 @@ const chapterCounts = async (novelIds) => {
   return byNovel;
 };
 
+// Loads a novel and throws NOT_FOUND, or FORBIDDEN when a translator is not assigned to it.
 const requireAccess = async (actor, id) => {
   const novel = await prisma.novel.findUnique({
     where: { id },
@@ -95,6 +100,7 @@ const requireAccess = async (actor, id) => {
   return novel;
 };
 
+// Dedupes genre ids and throws VALIDATION_ERROR if any of them does not exist.
 const requireGenres = async (genreIds) => {
   const uniqueIds = [...new Set(genreIds)];
 
@@ -113,6 +119,7 @@ const requireGenres = async (genreIds) => {
   return uniqueIds;
 };
 
+// Lists novels with filters, cursor pagination and chapter progress; translators only see assigned novels.
 const list = async (actor, { status, genreId, assignee, q, limit, cursor }) => {
   const mine = assignee === "me" || !isEditor(actor);
 
@@ -155,6 +162,7 @@ const list = async (actor, { status, genreId, assignee, q, limit, cursor }) => {
   };
 };
 
+// Creates a novel with a unique slug generated from its translated title.
 const create = async (_actor, input) => {
   const { genreIds, ...fields } = input;
   const ids = await requireGenres(genreIds);
@@ -187,6 +195,7 @@ const create = async (_actor, input) => {
   throw new AppError("CONFLICT");
 };
 
+// Returns one novel with its progress, if the actor may access it.
 const get = async (actor, id) => {
   const novel = await requireAccess(actor, id);
   const counts = await chapterCounts([id]);
@@ -197,6 +206,7 @@ const get = async (actor, id) => {
   };
 };
 
+// Updates novel info and translation config, replacing genres when genreIds is given.
 const update = async (id, input) => {
   const { genreIds, ...fields } = input;
   const exists = await prisma.novel.findUnique({
@@ -222,6 +232,7 @@ const update = async (id, input) => {
   return present(novel);
 };
 
+// Deletes a novel (children cascade in the DB) and its cover on R2, best effort.
 const remove = async (id) => {
   const novel = await prisma.novel.findUnique({
     where: { id },
@@ -242,7 +253,7 @@ const remove = async (id) => {
   }
 };
 
-// function to change cover image for a story
+// Validates the image, converts it to WebP, uploads it to R2 and saves the cover key.
 const setCover = async (id, file) => {
   if (!file) {
     throw new AppError("VALIDATION_ERROR", [
@@ -301,6 +312,7 @@ const setCover = async (id, file) => {
   return present(novel);
 };
 
+// Replaces the whole assignee list; each user must have the account role matching the slot.
 const setAssignees = async (id, assignees) => {
   const exists = await prisma.novel.findUnique({
     where: { id },
