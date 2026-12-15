@@ -60,7 +60,9 @@ Danh sách có phân trang:
 | 409 | `CONFLICT` | Trùng (email, slug, thuật ngữ, job đang chạy) |
 | 422 | `UNSUPPORTED_SOURCE` | URL crawl không có adapter |
 | 429 | `RATE_LIMITED` | Vượt giới hạn |
+| 413 | `PAYLOAD_TOO_LARGE` | Body hoặc file tải lên quá lớn (ảnh bìa > 5 MB) |
 | 503 | `GOOGLE_LOGIN_DISABLED` | Chưa cấu hình `GOOGLE_CLIENT_ID` |
+| 503 | `STORAGE_NOT_CONFIGURED` | Chưa cấu hình Cloudflare R2 (`R2_*`) |
 | 500 | `INTERNAL_ERROR` | Lỗi server |
 
 ### Job
@@ -171,7 +173,7 @@ Chi tiết khác (đều trả `{ data }`):
 
 | Method | Path | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| GET | `/admin/novels` | Translator+ | Danh sách (Translator chỉ thấy truyện được gán); `?status=&assignee=me&q=` |
+| GET | `/admin/novels` | Translator+ | Danh sách (Translator chỉ thấy truyện được gán); `?status=&genreId=&assignee=me&q=&limit=&cursor=` |
 | POST | `/admin/novels` | Editor+ | Tạo truyện |
 | GET | `/admin/novels/:id` | Translator* | Chi tiết + thống kê tiến độ |
 | PATCH | `/admin/novels/:id` | Editor+ | Sửa thông tin, cấu hình dịch |
@@ -203,6 +205,16 @@ Chi tiết khác (đều trả `{ data }`):
 ```json
 { "assignees": [ { "userId": "u1", "role": "TRANSLATOR" }, { "userId": "u2", "role": "EDITOR" } ] }
 ```
+
+Chi tiết khác (đều trả `{ data }`):
+
+- `POST /admin/novels` bắt buộc `originalTitle`, `title`; tùy chọn `author`, `description`, `genreIds`, `status` (mặc định `ONGOING`), `defaultProvider` (một khóa AI provider hoặc `null`), `style`, `autoTranslate` (mặc định `false`). `slug` sinh từ `title` (bỏ dấu), trùng thì thêm hậu tố `-2`, `-3`…; `slug` không đổi khi sửa tên. `genreIds` không tồn tại → `400 VALIDATION_ERROR`.
+- `GET /admin/novels` trả `{ data, meta }` (cursor, xem Phân trang). Mỗi truyện có `genres`, `assignees`, `coverUrl` và `progress`: `{ totalChapters, translatedChapters, publishedChapters, byStatus }`. "Đã dịch" = chương ở trạng thái `MACHINE_TRANSLATED`, `EDITING`, `REVIEW` hoặc `PUBLISHED`. Translator luôn chỉ thấy truyện được gán; Editor/Admin thấy tất cả, thêm `assignee=me` để chỉ xem truyện mình phụ trách. `q` tìm không phân biệt hoa thường trong `originalTitle` và `title`.
+- `GET /admin/novels/:id` dùng cùng dạng với phần tử danh sách; Translator không được gán → `403 FORBIDDEN`.
+- `PATCH /admin/novels/:id` nhận một phần các trường của POST (ít nhất một); `genreIds` thay thế toàn bộ thể loại.
+- `DELETE /admin/novels/:id` → `{ deleted: true }`; xóa kèm chương, bản dịch, glossary, file xuất, đánh dấu (cascade trong DB) và ảnh bìa trên R2. Hộp thoại xác nhận do frontend hiển thị trước khi gọi.
+- `POST /admin/novels/:id/cover`: `multipart/form-data`, field `file`, JPEG/PNG/WebP/GIF ≤ 5 MB (quá lớn → `413`, không phải ảnh → `400`). Ảnh được xoay theo EXIF, thu nhỏ tối đa 1200×1800, chuyển WebP, lưu `covers/{novelId}.webp` trên R2; trả truyện với `coverUrl` (có `?v=` để làm mới cache CDN).
+- `PUT /admin/novels/:id/assignees` thay thế toàn bộ danh sách (mảng rỗng = bỏ hết). Chỉ gán tài khoản đang hoạt động có đúng vai trò: slot `TRANSLATOR` cần tài khoản Translator, slot `EDITOR` cần tài khoản Editor; sai → `400 VALIDATION_ERROR` kèm `details`.
 
 ---
 

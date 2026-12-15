@@ -37,5 +37,9 @@ export const errors = Object.freeze({
     status: 503,
     message: "Đăng nhập bằng Google chưa được cấu hình",
   },
+  STORAGE_NOT_CONFIGURED: {
+    status: 503,
+    message: "Chưa cấu hình kho lưu trữ ảnh (Cloudflare R2)",
+  },
   INTERNAL_ERROR: { status: 500, message: "Lỗi hệ thống" },
 });

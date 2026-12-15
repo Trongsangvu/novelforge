@@ -42,4 +42,13 @@ export const tokenRequired =
 export const adminTokenRequired = tokenRequired(accountRoles.admin);
 export const editorTokenRequired = tokenRequired(accountRoles.editor);
 export const translatorTokenRequired = tokenRequired(accountRoles.translator);
+export const editorPlusTokenRequired = tokenRequired(
+  accountRoles.editor,
+  accountRoles.admin,
+);
+export const translatorPlusTokenRequired = tokenRequired(
+  accountRoles.translator,
+  accountRoles.editor,
+  accountRoles.admin,
+);
 export const allTokenRequired = tokenRequired();

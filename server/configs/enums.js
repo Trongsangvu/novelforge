@@ -29,3 +29,5 @@ export const pagination = Object.freeze({
   defaultLimit: 20,
   maxLimit: 100,
 });
+
+export const novelStatuses = Object.freeze(["ONGOING", "COMPLETED", "PAUSED"]);

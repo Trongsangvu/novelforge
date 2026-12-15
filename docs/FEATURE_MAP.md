@@ -1,7 +1,7 @@
 <!-- Sinh tự động từ docs/features.json bằng `yarn features:render`. Không sửa tay. -->
 # Bản đồ tính năng
 
-Tổng 47: ✅ done 0 · 🟨 implemented 6 · ⬜ planned 41
+Tổng 47: ✅ done 6 · 🟨 implemented 6 · ⬜ planned 35
 
 `implemented` = có code nhưng chưa có test chứng minh tiêu chí chấp nhận. Chỉ nâng lên `done` khi test đã có (xem mục Kiểm chứng trong AGENTS.md).
 
@@ -14,12 +14,12 @@ Tổng 47: ✅ done 0 · 🟨 implemented 6 · ⬜ planned 41
 | F-AU-05 | Quên / đặt lại mật khẩu | 🟨 implemented | `POST /auth/forgot-password`<br>`POST /auth/reset-password` |  |
 | F-AU-07 | Đăng nhập bằng Google | 🟨 implemented | `POST /auth/google` |  |
 | F-AU-06 | Admin đổi vai trò, khóa tài khoản | ⬜ planned |  |  |
-| F-NV-01 | Tạo truyện thủ công | ⬜ planned |  |  |
-| F-NV-02 | Sửa thông tin, tải ảnh bìa | ⬜ planned |  |  |
-| F-NV-03 | Xóa truyện | ⬜ planned |  |  |
-| F-NV-04 | Danh sách truyện (dashboard) | ⬜ planned |  |  |
-| F-NV-05 | Gán dịch giả, biên tập viên | ⬜ planned |  |  |
-| F-NV-06 | Cấu hình truyện | ⬜ planned |  |  |
+| F-NV-01 | Tạo truyện thủ công | ✅ done | `POST /admin/novels` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-NV-02 | Sửa thông tin, tải ảnh bìa | ✅ done | `PATCH /admin/novels/:id`<br>`POST /admin/novels/:id/cover` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-NV-03 | Xóa truyện | ✅ done | `DELETE /admin/novels/:id` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-NV-04 | Danh sách truyện (dashboard) | ✅ done | `GET /admin/novels`<br>`GET /admin/novels/:id` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-NV-05 | Gán dịch giả, biên tập viên | ✅ done | `PUT /admin/novels/:id/assignees` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-NV-06 | Cấu hình truyện | ✅ done |  | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
 | F-CR-01 | Xem trước từ URL | ⬜ planned |  |  |
 | F-CR-02 | Tạo truyện từ URL | ⬜ planned |  |  |
 | F-CR-03 | Crawl nội dung chương | ⬜ planned |  |  |

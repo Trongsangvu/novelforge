@@ -9,12 +9,12 @@
     "F-AU-07": { "status": "implemented", "endpoints": ["POST /auth/google"], "files": ["routes/auth.routes.js", "controllers/auth.controller.js", "services/auth.service.js", "requests/auth.request.js", "utils/google.util.js"], "tests": [] },
     "F-AU-06": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
 
-    "F-NV-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
-    "F-NV-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
-    "F-NV-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
-    "F-NV-04": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
-    "F-NV-05": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
-    "F-NV-06": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-NV-01": { "status": "done", "endpoints": ["POST /admin/novels"], "files": ["routes/novel.routes.js", "controllers/novel.controller.js", "services/novel.service.js", "requests/novel.request.js"], "tests": ["tests/services/novel.service.test.js", "tests/routes/novel.routes.test.js"] },
+    "F-NV-02": { "status": "done", "endpoints": ["PATCH /admin/novels/:id", "POST /admin/novels/:id/cover"], "files": ["routes/novel.routes.js", "controllers/novel.controller.js", "services/novel.service.js", "requests/novel.request.js", "middlewares/upload.middleware.js", "integrations/storage/r2.storage.js"], "tests": ["tests/services/novel.service.test.js", "tests/routes/novel.routes.test.js"] },
+    "F-NV-03": { "status": "done", "endpoints": ["DELETE /admin/novels/:id"], "files": ["routes/novel.routes.js", "controllers/novel.controller.js", "services/novel.service.js", "requests/novel.request.js"], "tests": ["tests/services/novel.service.test.js", "tests/routes/novel.routes.test.js"] },
+    "F-NV-04": { "status": "done", "endpoints": ["GET /admin/novels", "GET /admin/novels/:id"], "files": ["routes/novel.routes.js", "controllers/novel.controller.js", "services/novel.service.js", "requests/novel.request.js"], "tests": ["tests/services/novel.service.test.js", "tests/routes/novel.routes.test.js"] },
+    "F-NV-05": { "status": "done", "endpoints": ["PUT /admin/novels/:id/assignees"], "files": ["routes/novel.routes.js", "controllers/novel.controller.js", "services/novel.service.js", "requests/novel.request.js"], "tests": ["tests/services/novel.service.test.js", "tests/routes/novel.routes.test.js"] },
+    "F-NV-06": { "status": "done", "endpoints": [], "files": ["routes/novel.routes.js", "controllers/novel.controller.js", "services/novel.service.js", "requests/novel.request.js"], "tests": ["tests/services/novel.service.test.js", "tests/routes/novel.routes.test.js"] },
 
     "F-CR-01": { "status": "planned", "endpoinĐại Chu Viết Sách Người, Nữ Đế Là Ta Fan Ruộtts": [], "files": [], "tests": [] },
     "F-CR-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },

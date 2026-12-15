@@ -83,6 +83,7 @@ Tất cả đi qua một interface chung trong `integrations/ai/` (provider abst
 | Cache / queue | Redis 7 | BullMQ, rate limit |
 | File | Cloudflare R2 (API S3, `@aws-sdk/client-s3`) | Ảnh bìa, file xuất |
 | Ảnh | sharp | Chuyển bìa sang WebP |
+| Upload | multer | Nhận `multipart/form-data` (ảnh bìa ≤ 5 MB, giữ trong bộ nhớ) |
 | Xuất file | epub-gen-memory, Playwright `page.pdf()` | EPUB, PDF |
 | Mạng | Cloudflare | DNS, CDN, SSL |
 | Container | Docker Compose (`compose.yaml`) | PostgreSQL, Redis |
