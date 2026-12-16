@@ -60,13 +60,13 @@ const validBody = { originalTitle: "北方剑客", title: "Kiếm Khách Phươn
 
 describe("authentication and roles", () => {
   const routes = [
-    ["get", "/api/v1/admin/novels"],
-    ["post", "/api/v1/admin/novels"],
-    ["get", "/api/v1/admin/novels/n1"],
-    ["patch", "/api/v1/admin/novels/n1"],
-    ["delete", "/api/v1/admin/novels/n1"],
-    ["post", "/api/v1/admin/novels/n1/cover"],
-    ["put", "/api/v1/admin/novels/n1/assignees"],
+    ["get", "/api/v1/novels"],
+    ["post", "/api/v1/novels"],
+    ["get", "/api/v1/novels/n1"],
+    ["patch", "/api/v1/novels/n1"],
+    ["delete", "/api/v1/novels/n1"],
+    ["post", "/api/v1/novels/n1/cover"],
+    ["put", "/api/v1/novels/n1/assignees"],
   ];
 
   for (const [method, path] of routes) {
@@ -91,7 +91,7 @@ describe("authentication and roles", () => {
   }
 });
 
-describe("F-NV-01 POST /admin/novels", () => {
+describe("F-NV-01 POST /novels", () => {
   const stub = () => {
     replace(prisma.novel, "findMany", async () => []);
     return replace(prisma.novel, "create", async ({ data }) =>
@@ -102,7 +102,7 @@ describe("F-NV-01 POST /admin/novels", () => {
   test("creates a novel and returns 201 with the generated slug", async () => {
     stub();
     const res = await request(app)
-      .post("/api/v1/admin/novels")
+      .post("/api/v1/novels")
       .set(loginAs("editor"))
       .send(validBody);
     assert.equal(res.status, 201);
@@ -112,7 +112,7 @@ describe("F-NV-01 POST /admin/novels", () => {
   test("original title is required", async () => {
     const create = stub();
     const res = await request(app)
-      .post("/api/v1/admin/novels")
+      .post("/api/v1/novels")
       .set(loginAs("editor"))
       .send({ title: "Kiếm Khách" });
     assert.equal(res.status, 400);
@@ -124,7 +124,7 @@ describe("F-NV-01 POST /admin/novels", () => {
   test("translated title is required and cannot be blank", async () => {
     const create = stub();
     const res = await request(app)
-      .post("/api/v1/admin/novels")
+      .post("/api/v1/novels")
       .set(loginAs("admin"))
       .send({ originalTitle: "北方剑客", title: "   " });
     assert.equal(res.status, 400);
@@ -135,7 +135,7 @@ describe("F-NV-01 POST /admin/novels", () => {
   test("F-NV-06 an unknown AI provider is rejected", async () => {
     stub();
     const res = await request(app)
-      .post("/api/v1/admin/novels")
+      .post("/api/v1/novels")
       .set(loginAs("editor"))
       .send({ ...validBody, defaultProvider: "skynet" });
     assert.equal(res.status, 400);
@@ -145,7 +145,7 @@ describe("F-NV-01 POST /admin/novels", () => {
   test("F-NV-06 provider, style and auto-translate are accepted", async () => {
     const create = stub();
     const res = await request(app)
-      .post("/api/v1/admin/novels")
+      .post("/api/v1/novels")
       .set(loginAs("editor"))
       .send({
         ...validBody,
@@ -162,38 +162,38 @@ describe("F-NV-01 POST /admin/novels", () => {
   });
 });
 
-describe("F-NV-04 GET /admin/novels", () => {
+describe("F-NV-04 GET /novels", () => {
   test("returns { data, meta } with progress; query is validated", async () => {
     replace(prisma.novel, "findMany", async () => [dbNovel()]);
     replace(prisma.chapter, "groupBy", async () => []);
 
     const ok = await request(app)
-      .get("/api/v1/admin/novels?status=ONGOING&limit=10")
+      .get("/api/v1/novels?status=ONGOING&limit=10")
       .set(loginAs("translator"));
     assert.equal(ok.status, 200);
     assert.equal(ok.body.data[0].progress.totalChapters, 0);
     assert.deepEqual(ok.body.meta, { nextCursor: null, limit: 10 });
 
     const bad = await request(app)
-      .get("/api/v1/admin/novels?status=NOPE&limit=1000")
+      .get("/api/v1/novels?status=NOPE&limit=1000")
       .set(loginAs("translator"));
     assert.equal(bad.status, 400);
     assert.equal(bad.body.error.code, "VALIDATION_ERROR");
   });
 });
 
-describe("F-NV-05 GET /admin/novels/:id", () => {
+describe("F-NV-05 GET /novels/:id", () => {
   test("an unassigned translator gets 403, an editor gets 200", async () => {
     replace(prisma.novel, "findUnique", async () => dbNovel());
     replace(prisma.chapter, "groupBy", async () => []);
 
     const denied = await request(app)
-      .get("/api/v1/admin/novels/n1")
+      .get("/api/v1/novels/n1")
       .set(loginAs("translator"));
     assert.equal(denied.status, 403);
 
     const ok = await request(app)
-      .get("/api/v1/admin/novels/n1")
+      .get("/api/v1/novels/n1")
       .set(loginAs("editor"));
     assert.equal(ok.status, 200);
     assert.equal(ok.body.data.progress.totalChapters, 0);
@@ -202,17 +202,17 @@ describe("F-NV-05 GET /admin/novels/:id", () => {
   test("an unknown id is 404", async () => {
     replace(prisma.novel, "findUnique", async () => null);
     const res = await request(app)
-      .get("/api/v1/admin/novels/zz")
+      .get("/api/v1/novels/zz")
       .set(loginAs("editor"));
     assert.equal(res.status, 404);
     assert.equal(res.body.error.code, "NOT_FOUND");
   });
 });
 
-describe("F-NV-02 PATCH /admin/novels/:id", () => {
+describe("F-NV-02 PATCH /novels/:id", () => {
   test("an empty body is rejected", async () => {
     const res = await request(app)
-      .patch("/api/v1/admin/novels/n1")
+      .patch("/api/v1/novels/n1")
       .set(loginAs("editor"))
       .send({});
     assert.equal(res.status, 400);
@@ -224,7 +224,7 @@ describe("F-NV-02 PATCH /admin/novels/:id", () => {
       dbNovel({ status: "COMPLETED" }),
     );
     const res = await request(app)
-      .patch("/api/v1/admin/novels/n1")
+      .patch("/api/v1/novels/n1")
       .set(loginAs("editor"))
       .send({ status: "COMPLETED", defaultProvider: null });
     assert.equal(res.status, 200);
@@ -235,7 +235,7 @@ describe("F-NV-02 PATCH /admin/novels/:id", () => {
   });
 });
 
-describe("F-NV-02 POST /admin/novels/:id/cover", () => {
+describe("F-NV-02 POST /novels/:id/cover", () => {
   const png = () =>
     sharp({
       create: { width: 20, height: 20, channels: 3, background: "#00c" },
@@ -254,7 +254,7 @@ describe("F-NV-02 POST /admin/novels/:id/cover", () => {
   test("a valid image is stored as WebP on R2", async () => {
     const put = stubCover();
     const res = await request(app)
-      .post("/api/v1/admin/novels/n1/cover")
+      .post("/api/v1/novels/n1/cover")
       .set(loginAs("editor"))
       .attach("file", await png(), {
         filename: "cover.png",
@@ -268,7 +268,7 @@ describe("F-NV-02 POST /admin/novels/:id/cover", () => {
   test("a file over 5 MB is rejected with 413 and not stored", async () => {
     const put = stubCover();
     const res = await request(app)
-      .post("/api/v1/admin/novels/n1/cover")
+      .post("/api/v1/novels/n1/cover")
       .set(loginAs("editor"))
       .attach("file", Buffer.alloc(5 * 1024 * 1024 + 1), {
         filename: "big.png",
@@ -282,7 +282,7 @@ describe("F-NV-02 POST /admin/novels/:id/cover", () => {
   test("a non-image file is rejected with 400", async () => {
     const put = stubCover();
     const res = await request(app)
-      .post("/api/v1/admin/novels/n1/cover")
+      .post("/api/v1/novels/n1/cover")
       .set(loginAs("editor"))
       .attach("file", Buffer.from("hello"), {
         filename: "a.png",
@@ -295,7 +295,7 @@ describe("F-NV-02 POST /admin/novels/:id/cover", () => {
   test("a request without the file field is rejected with 400", async () => {
     stubCover();
     const res = await request(app)
-      .post("/api/v1/admin/novels/n1/cover")
+      .post("/api/v1/novels/n1/cover")
       .set(loginAs("editor"))
       .send({});
     assert.equal(res.status, 400);
@@ -304,7 +304,7 @@ describe("F-NV-02 POST /admin/novels/:id/cover", () => {
   test("a file in the wrong field name is rejected with 400", async () => {
     const put = stubCover();
     const res = await request(app)
-      .post("/api/v1/admin/novels/n1/cover")
+      .post("/api/v1/novels/n1/cover")
       .set(loginAs("editor"))
       .attach("image", await png(), {
         filename: "cover.png",
@@ -315,12 +315,12 @@ describe("F-NV-02 POST /admin/novels/:id/cover", () => {
   });
 });
 
-describe("F-NV-03 DELETE /admin/novels/:id", () => {
+describe("F-NV-03 DELETE /novels/:id", () => {
   test("deletes and confirms", async () => {
     replace(prisma.novel, "findUnique", async () => ({ coverKey: null }));
     const del = replace(prisma.novel, "delete", async () => ({}));
     const res = await request(app)
-      .delete("/api/v1/admin/novels/n1")
+      .delete("/api/v1/novels/n1")
       .set(loginAs("editor"));
     assert.equal(res.status, 200);
     assert.deepEqual(res.body, { data: { deleted: true } });
@@ -330,16 +330,16 @@ describe("F-NV-03 DELETE /admin/novels/:id", () => {
   test("an unknown id is 404", async () => {
     replace(prisma.novel, "findUnique", async () => null);
     const res = await request(app)
-      .delete("/api/v1/admin/novels/zz")
+      .delete("/api/v1/novels/zz")
       .set(loginAs("admin"));
     assert.equal(res.status, 404);
   });
 });
 
-describe("F-NV-05 PUT /admin/novels/:id/assignees", () => {
+describe("F-NV-05 PUT /novels/:id/assignees", () => {
   test("rejects a role other than TRANSLATOR / EDITOR", async () => {
     const res = await request(app)
-      .put("/api/v1/admin/novels/n1/assignees")
+      .put("/api/v1/novels/n1/assignees")
       .set(loginAs("editor"))
       .send({ assignees: [{ userId: "u1", role: "ADMIN" }] });
     assert.equal(res.status, 400);
@@ -348,7 +348,7 @@ describe("F-NV-05 PUT /admin/novels/:id/assignees", () => {
 
   test("rejects a body without the assignees array", async () => {
     const res = await request(app)
-      .put("/api/v1/admin/novels/n1/assignees")
+      .put("/api/v1/novels/n1/assignees")
       .set(loginAs("editor"))
       .send({});
     assert.equal(res.status, 400);
@@ -363,7 +363,7 @@ describe("F-NV-05 PUT /admin/novels/:id/assignees", () => {
     replace(prisma.novelAssignee, "createMany", async () => ({}));
     replace(prisma, "$transaction", async (ops) => Promise.all(ops));
     const res = await request(app)
-      .put("/api/v1/admin/novels/n1/assignees")
+      .put("/api/v1/novels/n1/assignees")
       .set(loginAs("editor"))
       .send({ assignees: [{ userId: "u1", role: "TRANSLATOR" }] });
     assert.equal(res.status, 200);
