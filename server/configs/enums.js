@@ -42,3 +42,6 @@ export const chapterStatuses = Object.freeze([
 ]);
 
 export const userStatuses = Object.freeze(["ACTIVE", "LOCKED"]);
+
+export const publicSorts = Object.freeze(["updated", "popular"]);
+export const rankingPeriods = Object.freeze({ day: 1, week: 7, month: 30 }); // days

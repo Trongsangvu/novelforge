@@ -47,9 +47,9 @@
     "F-WF-02": { "status": "done", "endpoints": ["POST /admin/chapters/:id/review"], "files": ["routes/chapter.routes.js", "controllers/chapter.controller.js", "services/chapter.service.js", "requests/chapter.request.js"], "tests": ["tests/services/chapter.service.test.js", "tests/routes/chapter.routes.test.js"] },
     "F-WF-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
 
-    "F-RD-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
-    "F-RD-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
-    "F-RD-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-RD-01": { "status": "implemented", "endpoints": ["GET /novels/featured", "GET /novels/rankings", "GET /genres", "GET /updates"], "files": ["routes/public.routes.js", "controllers/public.controller.js", "services/public.service.js", "requests/public.request.js"], "tests": [] },
+    "F-RD-02": { "status": "implemented", "endpoints": ["GET /novels", "GET /novels/:slug", "GET /novels/:slug/chapters"], "files": ["routes/public.routes.js", "controllers/public.controller.js", "services/public.service.js", "requests/public.request.js"], "tests": [] },
+    "F-RD-03": { "status": "implemented", "endpoints": ["GET /novels/:slug/chapters/:number"], "files": ["routes/public.routes.js", "controllers/public.controller.js", "services/public.service.js", "requests/public.request.js"], "tests": [] },
     "F-RD-04": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
     "F-RD-05": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
     "F-RD-06": { "status": "planned", "endpoints": [], "files": [], "tests": [] },

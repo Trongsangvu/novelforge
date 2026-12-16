@@ -120,14 +120,25 @@ Chi tiết khác (đều trả `{ data }`):
 
 | Method | Path | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| GET | `/novels` | Public | Danh sách truyện (`?genre=&status=&sort=updated\|popular&q=`) |
+| GET | `/novels` | Public | Danh sách truyện (`?genre=&status=&sort=updated\|popular&q=&limit=&cursor=`) |
 | GET | `/novels/featured` | Public | Truyện nổi bật cho carousel trang chủ |
-| GET | `/novels/rankings` | Public | Bảng xếp hạng (`?period=day\|week\|month`) |
+| GET | `/novels/rankings` | Public | Bảng xếp hạng (`?period=day\|week\|month&limit=`) |
 | GET | `/novels/:slug` | Public | Chi tiết truyện |
 | GET | `/novels/:slug/chapters` | Public | Mục lục (chỉ chương đã xuất bản, `?from=&limit=`) |
 | GET | `/novels/:slug/chapters/:number` | Public | Nội dung chương đã xuất bản |
 | GET | `/genres` | Public | Danh sách thể loại |
-| GET | `/updates` | Public | Chương vừa xuất bản (khối "Vừa dịch xong") |
+| GET | `/updates` | Public | Chương vừa xuất bản (khối "Vừa dịch xong", `?limit=`) |
+
+Quy ước chung của nhóm này (không cần đăng nhập, trả `{ data }` hoặc `{ data, meta }`):
+
+- Truyện chỉ hiện ra khi có ít nhất một chương `PUBLISHED`; truyện chưa có chương xuất bản → `404 NOT_FOUND` ở mọi endpoint theo `:slug`. Chỉ chương `PUBLISHED` được trả, chương khác → `404`.
+- `GET /novels` trả `{ data, meta }` (cursor, xem Phân trang). `genre` là `slug` thể loại; `q` tìm không phân biệt hoa thường trong `title`, `originalTitle`, `author`; `sort` mặc định `updated` (theo `updatedAt` của truyện, mới nhất trước), `popular` = nhiều lượt đánh dấu (bookmark) nhất trước. Mỗi truyện: `id`, `slug`, `title`, `author`, `status`, `coverUrl`, `genres: [{ name, slug }]`, `publishedChapters`, `updatedAt`.
+- `GET /novels/featured` trả tối đa 10 truyện (cùng dạng như trên), chọn theo số lượt bookmark.
+- `GET /novels/rankings` mặc định `period=week`, `limit=10` (tối đa 50). Xếp theo số độc giả khác nhau có vị trí đọc được cập nhật trong 1 / 7 / 30 ngày gần nhất. Mỗi phần tử: `{ rank, readers, novel }`.
+- `GET /novels/:slug` trả dạng truyện ở trên cộng `originalTitle`, `description`, `firstChapter`, `latestChapter` (`{ number, title, publishedAt }`, dùng cho "đọc từ đầu" / chương mới nhất).
+- `GET /novels/:slug/chapters` trả `{ data, meta }` sắp theo `number` tăng dần từ `from` (mặc định 1), `limit` mặc định 20, tối đa 100; `meta`: `{ nextFrom, limit }`. Mỗi phần tử: `number`, `title`, `publishedAt`.
+- `GET /novels/:slug/chapters/:number`: `translator` là tên người dịch bản hiện tại (`null` nếu bản AI chưa ai sửa), `editor` là biên tập viên được gán cho truyện (`null` nếu chưa gán); `prev`/`next` là số chương đã xuất bản liền kề hoặc `null`.
+- `GET /genres` trả `[{ id, name, slug }]` theo tên. `GET /updates` trả `[{ novel: { slug, title, coverUrl }, chapter: { number, title, publishedAt } }]`, mới xuất bản trước, `limit` mặc định 20, tối đa 100.
 
 **GET `/novels/:slug/chapters/:number`**
 
