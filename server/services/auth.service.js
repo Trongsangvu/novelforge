@@ -105,17 +105,21 @@ const loginWithGoogle = async (idToken, verify = verifyGoogleIdToken) => {
   }
 
   const email = profile.email.toLowerCase();
-  let user = await users.findUnique({ where: { googleId: profile.sub } });
+
+  let user = await users.findUnique({
+    where: { googleId: profile.sub },
+  });
 
   if (!user) {
-    user = await users.findUnique({ where: { email } });
+    const existingUser = await users.findUnique({ where: { email } });
 
-    if (user) {
+    if (existingUser) {
       // Google verified this email, so the existing account can be linked safely.
       user = await users.update({
         where: { id: user.id },
         data: { googleId: profile.sub },
       });
+
       logger.info({ userId: user.id }, "[Auth] Google account linked");
     } else {
       const displayName = (profile.name || email.split("@")[0])
@@ -123,8 +127,13 @@ const loginWithGoogle = async (idToken, verify = verifyGoogleIdToken) => {
         .slice(0, 60);
 
       user = await users.create({
-        data: { email, googleId: profile.sub, displayName },
+        data: {
+          email,
+          googleId: profile.sub,
+          displayName,
+        },
       });
+
       logger.info({ userId: user.id }, "[Auth] Registered via Google");
     }
   }
@@ -134,10 +143,12 @@ const loginWithGoogle = async (idToken, verify = verifyGoogleIdToken) => {
       { userId: user.id },
       "[Auth] Google login blocked: account locked",
     );
+
     throw new AppError("ACCOUNT_LOCKED");
   }
 
   logger.info({ userId: user.id }, "[Auth] Google login");
+
   return startSession(user);
 };
 
@@ -165,6 +176,7 @@ const refresh = async (refreshToken) => {
       { userId: stored.userId },
       "[Auth] Refresh token reuse detected: all sessions revoked",
     );
+
     throw new AppError("UNAUTHENTICATED");
   }
 

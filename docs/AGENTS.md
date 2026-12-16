@@ -13,14 +13,14 @@ Frontend nằm ở repo riêng `novelforge-web` (Next.js). Không tạo code fro
 
 Tài liệu chi tiết trong `docs/`. Đọc file liên quan trước khi làm:
 
-| File | Đọc khi |
-| --- | --- |
-| `docs/SPEC.md` | Làm một chức năng (mã F-xx-yy, tiêu chí chấp nhận) |
-| `docs/API.md` | Thêm/sửa endpoint, định dạng request/response/lỗi |
-| `docs/DATABASE.md` | Đụng đến schema, query, trạng thái chương |
-| `docs/TECH_STACK.md` | Chọn thư viện, biến môi trường |
-| `docs/SYSTEM_DESIGN.md` | Cần bức tranh tổng thể |
-| `docs/FEATURE_MAP.md` | Xem chức năng nào đã có code/test, chức năng nào chưa (sinh từ `docs/features.json`) |
+| File                    | Đọc khi                                                                              |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `docs/SPEC.md`          | Làm một chức năng (mã F-xx-yy, tiêu chí chấp nhận)                                   |
+| `docs/API.md`           | Thêm/sửa endpoint, định dạng request/response/lỗi                                    |
+| `docs/DATABASE.md`      | Đụng đến schema, query, trạng thái chương                                            |
+| `docs/TECH_STACK.md`    | Chọn thư viện, biến môi trường                                                       |
+| `docs/SYSTEM_DESIGN.md` | Cần bức tranh tổng thể                                                               |
+| `docs/FEATURE_MAP.md`   | Xem chức năng nào đã có code/test, chức năng nào chưa (sinh từ `docs/features.json`) |
 
 ## Lệnh
 
@@ -115,6 +115,13 @@ worker.js       entry tiến trình worker
 
 - JavaScript (CommonJS hoặc ESM theo `package.json` hiện có; không trộn). Không thêm TypeScript khi chưa được yêu cầu.
 - `async/await`, không dùng callback lồng nhau.
+- Trong service, đặt tên riêng cho model Prisma một lần ở đầu file (sau import), rồi dùng tên đó thay vì `prisma.<model>` lặp lại. Tên có hậu tố `Db`, kèm đúng dòng chú thích này:
+  ```js
+  // Model delegates, named once so queries below read shorter.
+  const novelDb = prisma.novel;
+  const chapterDb = prisma.chapter;
+  ```
+  Chỉ khai báo model file thực sự dùng. Không áp dụng cho `prisma.$transaction` và các hàm không phải model.
 - Log bằng `utils/logger.js` (pino), không dùng `console.log` trong code chính.
 - Lỗi nghiệp vụ ném `new AppError(code, message, httpStatus)`, không trả chuỗi lỗi tự do.
 - Không thêm thư viện mới khi thư viện trong `docs/TECH_STACK.md` đã làm được. Cần thêm thì nêu lý do trong mô tả thay đổi.
@@ -155,16 +162,16 @@ Một thay đổi chỉ "xong" khi có **bằng chứng chạy được**, khôn
 
 ### Rào chắn tự động (CI sẽ chặn)
 
-| Rào chắn | Nơi thực thi |
-| --- | --- |
-| Controller/route không import Prisma; service không import express/controller/middleware | ESLint `no-restricted-imports` |
-| SDK AI chỉ trong `integrations/ai/`; Playwright chỉ trong `browser.fetcher.js` | ESLint `no-restricted-imports` |
-| Không `console.*` trong code chính; không warning | ESLint `no-console`, `--max-warnings 0` |
-| Route ↔ `docs/API.md` ↔ `docs/features.json` ↔ `docs/SPEC.md` khớp nhau; `done` phải có test | `yarn features:check` |
-| Unit test | `yarn test` (node:test) |
-| Prisma schema hợp lệ; đổi schema phải sửa `docs/DATABASE.md`; không sửa migration đã có | CI job `verify` / `guards` |
-| Không commit `.env*`, `.pem`; PR title theo Conventional Commits | CI job `guards` |
-| Lỗ hổng dependency mức high trở lên (production) | CI job `audit` |
+| Rào chắn                                                                                     | Nơi thực thi                            |
+| -------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Controller/route không import Prisma; service không import express/controller/middleware     | ESLint `no-restricted-imports`          |
+| SDK AI chỉ trong `integrations/ai/`; Playwright chỉ trong `browser.fetcher.js`               | ESLint `no-restricted-imports`          |
+| Không `console.*` trong code chính; không warning                                            | ESLint `no-console`, `--max-warnings 0` |
+| Route ↔ `docs/API.md` ↔ `docs/features.json` ↔ `docs/SPEC.md` khớp nhau; `done` phải có test | `yarn features:check`                   |
+| Unit test                                                                                    | `yarn test` (node:test)                 |
+| Prisma schema hợp lệ; đổi schema phải sửa `docs/DATABASE.md`; không sửa migration đã có      | CI job `verify` / `guards`              |
+| Không commit `.env*`, `.pem`; PR title theo Conventional Commits                             | CI job `guards`                         |
+| Lỗ hổng dependency mức high trở lên (production)                                             | CI job `audit`                          |
 
 ## Khi không chắc
 

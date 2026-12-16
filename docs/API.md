@@ -236,6 +236,13 @@ Chi tiết khác (đều trả `{ data }`):
 { "action": "reject", "note": "Xưng hô của Lăng Phong với sư phụ chưa thống nhất" }
 ```
 
+- `GET /admin/novels/:id/chapters` trả `{ data, meta }`, sắp theo `number` tăng dần, bắt đầu từ `from` (mặc định 1), `limit` mặc định 20, tối đa 100. `meta`: `{ nextFrom, limit }` (`nextFrom` là số chương đầu trang sau, `null` nếu hết). Mỗi phần tử: `id`, `novelId`, `number`, `originalTitle`, `title`, `status`, `publishedAt`, `updatedAt`. Truyện không tồn tại → `404`; Translator không được gán → `403 FORBIDDEN`.
+- `GET /admin/chapters/:id` trả thêm `sourceUrl`, `createdAt`, `content` (`cleanText`, `hash`, `charCount`, `crawledAt`; `null` nếu chưa crawl nội dung) và `translation` (bản `isCurrent`, `null` nếu chưa dịch). Không trả `rawHtml`.
+- `PATCH /admin/chapters/:id` body `{ "title" }` (bắt buộc, ≤ 300 ký tự), chỉ đổi tiêu đề.
+- `POST /admin/chapters/:id/submit` chỉ khi chương đang `EDITING`, chuyển sang `REVIEW`; trạng thái khác → `409 CONFLICT`.
+- `POST /admin/chapters/:id/review` chỉ khi chương đang `REVIEW`, trạng thái khác → `409 CONFLICT`. `approve` → `PUBLISHED` và đặt `publishedAt` (giữ nguyên nếu đã từng xuất bản). `reject` → `EDITING`, `note` bắt buộc và được lưu vào `note` của bản dịch hiện tại.
+- Các endpoint trả về chương dạng tóm tắt (như phần tử danh sách) sau khi đổi.
+
 ---
 
 ## Bản dịch

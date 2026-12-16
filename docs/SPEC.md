@@ -56,6 +56,14 @@ Mỗi chức năng có mã để tham chiếu trong issue và commit (ví dụ `
 | F-NV-05 | Gán dịch giả, biên tập viên | Translator chỉ thấy và sửa truyện được gán |
 | F-NV-06 | Cấu hình truyện | Provider mặc định, văn phong, bật/tắt tự động dịch |
 
+### 3.2a Quản lý chương (F-CH)
+
+| Mã | Chức năng | Tiêu chí chấp nhận |
+| --- | --- | --- |
+| F-CH-01 | Danh sách chương | Mọi trạng thái, sắp theo số chương; lọc theo trạng thái, bắt đầu từ `from`, phân trang; Translator chỉ xem truyện được gán |
+| F-CH-02 | Chi tiết chương | Trả nội dung gốc và bản dịch hiện tại (nếu có); Translator không được gán truyện → 403 |
+| F-CH-03 | Sửa tiêu đề chương | Chỉ đổi tiêu đề dịch, không đổi trạng thái hay nội dung; Translator chỉ sửa truyện được gán |
+
 ### 3.3 Crawl (F-CR)
 
 | Mã | Chức năng | Tiêu chí chấp nhận |
@@ -94,8 +102,8 @@ Mỗi chức năng có mã để tham chiếu trong issue và commit (ví dụ `
 
 | Mã | Chức năng | Tiêu chí chấp nhận |
 | --- | --- | --- |
-| F-WF-01 | Gửi duyệt | Translator chuyển EDITING → REVIEW |
-| F-WF-02 | Duyệt / trả lại | Editor chuyển REVIEW → PUBLISHED hoặc → EDITING kèm ghi chú |
+| F-WF-01 | Gửi duyệt | Translator chuyển EDITING → REVIEW; chương ở trạng thái khác → 409 |
+| F-WF-02 | Duyệt / trả lại | Editor chuyển REVIEW → PUBLISHED hoặc → EDITING kèm ghi chú (bắt buộc khi trả lại); chương không ở REVIEW → 409; Translator không được duyệt |
 | F-WF-03 | Xuất bản | Đặt `publishedAt`; trang đọc cập nhật (revalidate ISR) trong vòng 1 phút |
 
 ### 3.7 Đọc truyện (F-RD)

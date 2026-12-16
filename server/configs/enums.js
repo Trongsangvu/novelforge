@@ -31,3 +31,12 @@ export const pagination = Object.freeze({
 });
 
 export const novelStatuses = Object.freeze(["ONGOING", "COMPLETED", "PAUSED"]);
+
+export const chapterStatuses = Object.freeze([
+  "RAW",
+  "TRANSLATING",
+  "MACHINE_TRANSLATED",
+  "EDITING",
+  "REVIEW",
+  "PUBLISHED",
+]);

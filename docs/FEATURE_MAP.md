@@ -1,7 +1,7 @@
 <!-- Sinh tự động từ docs/features.json bằng `yarn features:render`. Không sửa tay. -->
 # Bản đồ tính năng
 
-Tổng 47: ✅ done 6 · 🟨 implemented 6 · ⬜ planned 35
+Tổng 50: ✅ done 11 · 🟨 implemented 6 · ⬜ planned 33
 
 `implemented` = có code nhưng chưa có test chứng minh tiêu chí chấp nhận. Chỉ nâng lên `done` khi test đã có (xem mục Kiểm chứng trong AGENTS.md).
 
@@ -20,6 +20,9 @@ Tổng 47: ✅ done 6 · 🟨 implemented 6 · ⬜ planned 35
 | F-NV-04 | Danh sách truyện (dashboard) | ✅ done | `GET /admin/novels`<br>`GET /admin/novels/:id` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
 | F-NV-05 | Gán dịch giả, biên tập viên | ✅ done | `PUT /admin/novels/:id/assignees` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
 | F-NV-06 | Cấu hình truyện | ✅ done |  | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-CH-01 | Danh sách chương | ✅ done | `GET /admin/novels/:id/chapters` | `tests/services/chapter.service.test.js`<br>`tests/routes/chapter.routes.test.js` |
+| F-CH-02 | Chi tiết chương | ✅ done | `GET /admin/chapters/:id` | `tests/services/chapter.service.test.js`<br>`tests/routes/chapter.routes.test.js` |
+| F-CH-03 | Sửa tiêu đề chương | ✅ done | `PATCH /admin/chapters/:id` | `tests/services/chapter.service.test.js`<br>`tests/routes/chapter.routes.test.js` |
 | F-CR-01 | Xem trước từ URL | ⬜ planned |  |  |
 | F-CR-02 | Tạo truyện từ URL | ⬜ planned |  |  |
 | F-CR-03 | Crawl nội dung chương | ⬜ planned |  |  |
@@ -39,8 +42,8 @@ Tổng 47: ✅ done 6 · 🟨 implemented 6 · ⬜ planned 35
 | F-GL-02 | Thêm từ editor | ⬜ planned |  |  |
 | F-GL-03 | Nhập / xuất | ⬜ planned |  |  |
 | F-GL-04 | Duyệt gợi ý AI | ⬜ planned |  |  |
-| F-WF-01 | Gửi duyệt | ⬜ planned |  |  |
-| F-WF-02 | Duyệt / trả lại | ⬜ planned |  |  |
+| F-WF-01 | Gửi duyệt | ✅ done | `POST /admin/chapters/:id/submit` | `tests/services/chapter.service.test.js`<br>`tests/routes/chapter.routes.test.js` |
+| F-WF-02 | Duyệt / trả lại | ✅ done | `POST /admin/chapters/:id/review` | `tests/services/chapter.service.test.js`<br>`tests/routes/chapter.routes.test.js` |
 | F-WF-03 | Xuất bản | ⬜ planned |  |  |
 | F-RD-01 | Trang chủ | ⬜ planned |  |  |
 | F-RD-02 | Trang truyện | ⬜ planned |  |  |

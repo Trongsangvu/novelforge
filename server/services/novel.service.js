@@ -7,6 +7,13 @@ import { AppError } from "../utils/app-error.js";
 import { logError } from "../utils/log.util.js";
 import { pickFreeSlug, slugify } from "../utils/slug.util.js";
 
+// Model delegates, named once so queries below read shorter.
+const novelDb = prisma.novel;
+const novelAssigneeDb = prisma.novelAssignee;
+const chapterDb = prisma.chapter;
+const genreDb = prisma.genre;
+const userDb = prisma.user;
+
 const COVER_FORMATS = ["jpeg", "png", "webp", "gif"];
 const COVER_MAX_PIXELS = 40_000_000;
 const COVER_BOUNDS = { width: 1200, height: 1800 };
@@ -64,7 +71,7 @@ const summarize = (counts) => {
 
 // Counts chapters per status for each given novel id in a single query.
 const chapterCounts = async (novelIds) => {
-  const rows = await prisma.chapter.groupBy({
+  const rows = await chapterDb.groupBy({
     by: ["novelId", "status"],
     where: { novelId: { in: novelIds } },
     _count: { _all: true },
@@ -84,7 +91,7 @@ const chapterCounts = async (novelIds) => {
 
 // Loads a novel and throws NOT_FOUND, or FORBIDDEN when a translator is not assigned to it.
 const requireAccess = async (actor, id) => {
-  const novel = await prisma.novel.findUnique({
+  const novel = await novelDb.findUnique({
     where: { id },
     include: detailInclude,
   });
@@ -106,7 +113,7 @@ const requireGenres = async (genreIds) => {
 
   if (!uniqueIds.length) return uniqueIds;
 
-  const count = await prisma.genre.count({
+  const count = await genreDb.count({
     where: { id: { in: uniqueIds } },
   });
 
@@ -135,7 +142,7 @@ const list = async (actor, { status, genreId, assignee, q, limit, cursor }) => {
     }),
   };
 
-  const rows = await prisma.novel.findMany({
+  const rows = await novelDb.findMany({
     where,
     include: detailInclude,
     orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
@@ -169,7 +176,7 @@ const create = async (_actor, input) => {
   const base = slugify(fields.title);
 
   for (let attempt = 0; attempt < MAX_SLUG_ATTEMPTS; attempt += 1) {
-    const rows = await prisma.novel.findMany({
+    const rows = await novelDb.findMany({
       where: { slug: { startsWith: base } },
       select: { slug: true },
     });
@@ -177,7 +184,7 @@ const create = async (_actor, input) => {
     const slug = pickFreeSlug(base, new Set(rows.map((r) => r.slug)));
 
     try {
-      const novel = await prisma.novel.create({
+      const novel = await novelDb.create({
         data: {
           ...fields,
           slug,
@@ -209,7 +216,7 @@ const get = async (actor, id) => {
 // Updates novel info and translation config, replacing genres when genreIds is given.
 const update = async (id, input) => {
   const { genreIds, ...fields } = input;
-  const exists = await prisma.novel.findUnique({
+  const exists = await novelDb.findUnique({
     where: { id },
     select: { id: true },
   });
@@ -218,7 +225,7 @@ const update = async (id, input) => {
 
   const ids = genreIds && (await requireGenres(genreIds));
 
-  const novel = await prisma.novel.update({
+  const novel = await novelDb.update({
     where: { id },
     data: {
       ...fields,
@@ -234,14 +241,14 @@ const update = async (id, input) => {
 
 // Deletes a novel (children cascade in the DB) and its cover on R2, best effort.
 const remove = async (id) => {
-  const novel = await prisma.novel.findUnique({
+  const novel = await novelDb.findUnique({
     where: { id },
     select: { coverKey: true },
   });
 
   if (!novel) throw new AppError("NOT_FOUND");
 
-  await prisma.novel.delete({ where: { id } });
+  await novelDb.delete({ where: { id } });
 
   if (novel.coverKey && storage.isConfigured()) {
     try {
@@ -261,7 +268,7 @@ const setCover = async (id, file) => {
     ]);
   }
 
-  const exists = await prisma.novel.findUnique({
+  const exists = await novelDb.findUnique({
     where: { id },
     select: { id: true },
   });
@@ -303,7 +310,7 @@ const setCover = async (id, file) => {
   const coverKey = `covers/${id}.webp`;
   await storage.putObject(coverKey, webp, "image/webp");
 
-  const novel = await prisma.novel.update({
+  const novel = await novelDb.update({
     where: { id },
     data: { coverKey },
     include: detailInclude,
@@ -314,7 +321,7 @@ const setCover = async (id, file) => {
 
 // Replaces the whole assignee list; each user must have the account role matching the slot.
 const setAssignees = async (id, assignees) => {
-  const exists = await prisma.novel.findUnique({
+  const exists = await novelDb.findUnique({
     where: { id },
     select: { id: true },
   });
@@ -327,7 +334,7 @@ const setAssignees = async (id, assignees) => {
     ).values(),
   ];
 
-  const users = await prisma.user.findMany({
+  const users = await userDb.findMany({
     where: {
       id: { in: uniqueAssignees.map((a) => a.userId) },
       status: "ACTIVE",
@@ -366,9 +373,9 @@ const setAssignees = async (id, assignees) => {
   }
 
   await prisma.$transaction([
-    prisma.novelAssignee.deleteMany({ where: { novelId: id } }),
+    novelAssigneeDb.deleteMany({ where: { novelId: id } }),
 
-    prisma.novelAssignee.createMany({
+    novelAssigneeDb.createMany({
       data: uniqueAssignees.map((a) => ({
         novelId: id,
         userId: a.userId,
@@ -377,7 +384,7 @@ const setAssignees = async (id, assignees) => {
     }),
   ]);
 
-  const novel = await prisma.novel.findUnique({
+  const novel = await novelDb.findUnique({
     where: { id },
     include: detailInclude,
   });
@@ -393,4 +400,5 @@ export default {
   remove,
   setCover,
   setAssignees,
+  requireAccess,
 };

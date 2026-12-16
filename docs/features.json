@@ -16,6 +16,10 @@
     "F-NV-05": { "status": "done", "endpoints": ["PUT /admin/novels/:id/assignees"], "files": ["routes/novel.routes.js", "controllers/novel.controller.js", "services/novel.service.js", "requests/novel.request.js"], "tests": ["tests/services/novel.service.test.js", "tests/routes/novel.routes.test.js"] },
     "F-NV-06": { "status": "done", "endpoints": [], "files": ["routes/novel.routes.js", "controllers/novel.controller.js", "services/novel.service.js", "requests/novel.request.js"], "tests": ["tests/services/novel.service.test.js", "tests/routes/novel.routes.test.js"] },
 
+    "F-CH-01": { "status": "done", "endpoints": ["GET /admin/novels/:id/chapters"], "files": ["routes/chapter.routes.js", "controllers/chapter.controller.js", "services/chapter.service.js", "requests/chapter.request.js"], "tests": ["tests/services/chapter.service.test.js", "tests/routes/chapter.routes.test.js"] },
+    "F-CH-02": { "status": "done", "endpoints": ["GET /admin/chapters/:id"], "files": ["routes/chapter.routes.js", "controllers/chapter.controller.js", "services/chapter.service.js", "requests/chapter.request.js"], "tests": ["tests/services/chapter.service.test.js", "tests/routes/chapter.routes.test.js"] },
+    "F-CH-03": { "status": "done", "endpoints": ["PATCH /admin/chapters/:id"], "files": ["routes/chapter.routes.js", "controllers/chapter.controller.js", "services/chapter.service.js", "requests/chapter.request.js"], "tests": ["tests/services/chapter.service.test.js", "tests/routes/chapter.routes.test.js"] },
+
     "F-CR-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
     "F-CR-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
     "F-CR-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
@@ -38,8 +42,8 @@
     "F-GL-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
     "F-GL-04": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
 
-    "F-WF-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
-    "F-WF-02": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-WF-01": { "status": "done", "endpoints": ["POST /admin/chapters/:id/submit"], "files": ["routes/chapter.routes.js", "controllers/chapter.controller.js", "services/chapter.service.js", "requests/chapter.request.js"], "tests": ["tests/services/chapter.service.test.js", "tests/routes/chapter.routes.test.js"] },
+    "F-WF-02": { "status": "done", "endpoints": ["POST /admin/chapters/:id/review"], "files": ["routes/chapter.routes.js", "controllers/chapter.controller.js", "services/chapter.service.js", "requests/chapter.request.js"], "tests": ["tests/services/chapter.service.test.js", "tests/routes/chapter.routes.test.js"] },
     "F-WF-03": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
 
     "F-RD-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
