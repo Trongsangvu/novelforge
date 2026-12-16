@@ -14,11 +14,11 @@ Tổng 47: ✅ done 6 · 🟨 implemented 6 · ⬜ planned 35
 | F-AU-05 | Quên / đặt lại mật khẩu | 🟨 implemented | `POST /auth/forgot-password`<br>`POST /auth/reset-password` |  |
 | F-AU-07 | Đăng nhập bằng Google | 🟨 implemented | `POST /auth/google` |  |
 | F-AU-06 | Admin đổi vai trò, khóa tài khoản | ⬜ planned |  |  |
-| F-NV-01 | Tạo truyện thủ công | ✅ done | `POST /novels` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
-| F-NV-02 | Sửa thông tin, tải ảnh bìa | ✅ done | `PATCH /novels/:id`<br>`POST /novels/:id/cover` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
-| F-NV-03 | Xóa truyện | ✅ done | `DELETE /novels/:id` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
-| F-NV-04 | Danh sách truyện (dashboard) | ✅ done | `GET /novels`<br>`GET /novels/:id` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
-| F-NV-05 | Gán dịch giả, biên tập viên | ✅ done | `PUT /novels/:id/assignees` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-NV-01 | Tạo truyện thủ công | ✅ done | `POST /admin/novels` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-NV-02 | Sửa thông tin, tải ảnh bìa | ✅ done | `PATCH /admin/novels/:id`<br>`POST /admin/novels/:id/cover` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-NV-03 | Xóa truyện | ✅ done | `DELETE /admin/novels/:id` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-NV-04 | Danh sách truyện (dashboard) | ✅ done | `GET /admin/novels`<br>`GET /admin/novels/:id` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
+| F-NV-05 | Gán dịch giả, biên tập viên | ✅ done | `PUT /admin/novels/:id/assignees` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
 | F-NV-06 | Cấu hình truyện | ✅ done |  | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
 | F-CR-01 | Xem trước từ URL | ⬜ planned |  |  |
 | F-CR-02 | Tạo truyện từ URL | ⬜ planned |  |  |
