@@ -40,3 +40,5 @@ export const chapterStatuses = Object.freeze([
   "REVIEW",
   "PUBLISHED",
 ]);
+
+export const userStatuses = Object.freeze(["ACTIVE", "LOCKED"]);

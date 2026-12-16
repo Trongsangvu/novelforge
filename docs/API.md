@@ -382,10 +382,19 @@ Chi tiết khác (đều trả `{ data }`):
 
 | Method | Path | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| GET | `/admin/users` | Admin | Danh sách người dùng (`?role=&q=`) |
+| GET | `/admin/users` | Admin | Danh sách người dùng (`?role=&q=&limit=&cursor=`) |
 | PATCH | `/admin/users/:id` | Admin | Đổi vai trò, khóa/mở khóa |
 | GET | `/admin/ai/usage` | Admin | Token đã dùng (`?month=2026-12&provider=`) |
 | GET | `/admin/ai/providers` | Admin | Provider đang bật, thứ tự dự phòng, trạng thái kết nối |
+
+**PATCH `/admin/users/:id`**
+
+```json
+{ "role": "TRANSLATOR", "status": "LOCKED" }
+```
+
+- `GET /admin/users` trả `{ data, meta }` (cursor, mới tạo trước). `role` ∈ `ADMIN|EDITOR|TRANSLATOR|READER`; `q` tìm không phân biệt hoa thường trong `email` và `displayName`. Mỗi phần tử: `id`, `email`, `displayName`, `role`, `status`, `createdAt`, `updatedAt` (không trả mật khẩu hay token).
+- `PATCH /admin/users/:id` nhận `role` và/hoặc `status` (`ACTIVE|LOCKED`), ít nhất một; trả tài khoản sau khi đổi. Khóa tài khoản thu hồi mọi refresh token và có hiệu lực ngay (access token được kiểm tra với DB mỗi request). Admin không được đổi chính mình → `403 FORBIDDEN`; không tìm thấy → `404`.
 
 ---
 

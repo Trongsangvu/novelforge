@@ -43,7 +43,8 @@ Mỗi chức năng có mã để tham chiếu trong issue và commit (ví dụ `
 | F-AU-04 | Đăng xuất | Thu hồi refresh token hiện tại |
 | F-AU-05 | Quên / đặt lại mật khẩu | Link đặt lại hết hạn sau 30 phút |
 | F-AU-07 | Đăng nhập bằng Google | Chỉ chấp nhận Google ID token hợp lệ (đúng client ID, còn hạn) và email đã xác minh; email chưa có → tạo tài khoản Reader không mật khẩu; email đã có → liên kết với tài khoản đó; tài khoản bị khóa không đăng nhập được; trả phiên giống đăng nhập thường |
-| F-AU-06 | Admin đổi vai trò, khóa tài khoản | Tài khoản bị khóa không đăng nhập được, phiên hiện tại bị thu hồi |
+| F-AU-06 | Admin đổi vai trò, khóa tài khoản | Tài khoản bị khóa không đăng nhập được, phiên hiện tại bị thu hồi; admin không tự đổi vai trò hay tự khóa mình |
+| F-AU-08 | Danh sách người dùng | Admin xem, lọc theo vai trò, tìm theo email/tên hiển thị, phân trang |
 
 ### 3.2 Quản lý truyện (F-NV)
 

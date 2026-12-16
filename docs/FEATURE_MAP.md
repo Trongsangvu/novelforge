@@ -1,7 +1,7 @@
 <!-- Sinh tự động từ docs/features.json bằng `yarn features:render`. Không sửa tay. -->
 # Bản đồ tính năng
 
-Tổng 50: ✅ done 11 · 🟨 implemented 6 · ⬜ planned 33
+Tổng 51: ✅ done 13 · 🟨 implemented 6 · ⬜ planned 32
 
 `implemented` = có code nhưng chưa có test chứng minh tiêu chí chấp nhận. Chỉ nâng lên `done` khi test đã có (xem mục Kiểm chứng trong AGENTS.md).
 
@@ -13,7 +13,8 @@ Tổng 50: ✅ done 11 · 🟨 implemented 6 · ⬜ planned 33
 | F-AU-04 | Đăng xuất | 🟨 implemented | `POST /auth/logout` |  |
 | F-AU-05 | Quên / đặt lại mật khẩu | 🟨 implemented | `POST /auth/forgot-password`<br>`POST /auth/reset-password` |  |
 | F-AU-07 | Đăng nhập bằng Google | 🟨 implemented | `POST /auth/google` |  |
-| F-AU-06 | Admin đổi vai trò, khóa tài khoản | ⬜ planned |  |  |
+| F-AU-06 | Admin đổi vai trò, khóa tài khoản | ✅ done | `PATCH /admin/users/:id` | `tests/services/user.service.test.js`<br>`tests/routes/user.routes.test.js` |
+| F-AU-08 | Danh sách người dùng | ✅ done | `GET /admin/users` | `tests/services/user.service.test.js`<br>`tests/routes/user.routes.test.js` |
 | F-NV-01 | Tạo truyện thủ công | ✅ done | `POST /admin/novels` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
 | F-NV-02 | Sửa thông tin, tải ảnh bìa | ✅ done | `PATCH /admin/novels/:id`<br>`POST /admin/novels/:id/cover` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |
 | F-NV-03 | Xóa truyện | ✅ done | `DELETE /admin/novels/:id` | `tests/services/novel.service.test.js`<br>`tests/routes/novel.routes.test.js` |

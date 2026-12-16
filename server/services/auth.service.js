@@ -116,7 +116,7 @@ const loginWithGoogle = async (idToken, verify = verifyGoogleIdToken) => {
     if (existingUser) {
       // Google verified this email, so the existing account can be linked safely.
       user = await users.update({
-        where: { id: user.id },
+        where: { id: existingUser.id },
         data: { googleId: profile.sub },
       });
 

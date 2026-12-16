@@ -7,7 +7,8 @@
     "F-AU-04": { "status": "implemented", "endpoints": ["POST /auth/logout"], "files": ["services/auth.service.js", "middlewares/origin.middleware.js"], "tests": [] },
     "F-AU-05": { "status": "implemented", "endpoints": ["POST /auth/forgot-password", "POST /auth/reset-password"], "files": ["services/auth.service.js", "utils/mail.util.js"], "tests": [] },
     "F-AU-07": { "status": "implemented", "endpoints": ["POST /auth/google"], "files": ["routes/auth.routes.js", "controllers/auth.controller.js", "services/auth.service.js", "requests/auth.request.js", "utils/google.util.js"], "tests": [] },
-    "F-AU-06": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-AU-06": { "status": "done", "endpoints": ["PATCH /admin/users/:id"], "files": ["routes/user.routes.js", "controllers/user.controller.js", "services/user.service.js", "requests/user.request.js"], "tests": ["tests/services/user.service.test.js", "tests/routes/user.routes.test.js"] },
+    "F-AU-08": { "status": "done", "endpoints": ["GET /admin/users"], "files": ["routes/user.routes.js", "controllers/user.controller.js", "services/user.service.js", "requests/user.request.js"], "tests": ["tests/services/user.service.test.js", "tests/routes/user.routes.test.js"] },
 
     "F-NV-01": { "status": "done", "endpoints": ["POST /admin/novels"], "files": ["routes/novel.routes.js", "controllers/novel.controller.js", "services/novel.service.js", "requests/novel.request.js"], "tests": ["tests/services/novel.service.test.js", "tests/routes/novel.routes.test.js"] },
     "F-NV-02": { "status": "done", "endpoints": ["PATCH /admin/novels/:id", "POST /admin/novels/:id/cover"], "files": ["routes/novel.routes.js", "controllers/novel.controller.js", "services/novel.service.js", "requests/novel.request.js", "middlewares/upload.middleware.js", "integrations/storage/r2.storage.js"], "tests": ["tests/services/novel.service.test.js", "tests/routes/novel.routes.test.js"] },

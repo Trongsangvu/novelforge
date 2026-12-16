@@ -3,8 +3,8 @@ import { AppError } from "../utils/app-error.js";
 import novelService from "./novel.service.js";
 
 // Model delegates, named once so queries below read shorter.
-const chapterDb = prisma.chapter;
-const translationDb = prisma.translation;
+const chapters = prisma.chapter;
+const translations = prisma.translation;
 
 const summarySelect = {
   id: true,
@@ -19,7 +19,7 @@ const summarySelect = {
 
 // Loads a chapter and checks the actor may access its novel (NOT_FOUND / FORBIDDEN).
 const requireChapter = async (actor, id) => {
-  const chapter = await chapterDb.findUnique({
+  const chapter = await chapters.findUnique({
     where: { id },
     select: {
       id: true,
@@ -38,21 +38,21 @@ const requireChapter = async (actor, id) => {
 
 // Moves a chapter between statuses; the status in `where` guards against concurrent changes.
 const transition = async (id, from, data) => {
-  const { count } = await chapterDb.updateMany({
+  const { count } = await chapters.updateMany({
     where: { id, status: from },
     data,
   });
 
   if (!count) throw new AppError("CONFLICT");
 
-  return chapterDb.findUnique({ where: { id }, select: summarySelect });
+  return chapters.findUnique({ where: { id }, select: summarySelect });
 };
 
 // Lists chapters of a novel in any status, ordered by number, starting at `from`.
 const list = async (actor, novelId, { status, from, limit }) => {
   await novelService.requireAccess(actor, novelId);
 
-  const rows = await chapterDb.findMany({
+  const rows = await chapters.findMany({
     where: {
       novelId,
       number: { gte: from },
@@ -78,7 +78,7 @@ const list = async (actor, novelId, { status, from, limit }) => {
 const get = async (actor, id) => {
   await requireChapter(actor, id);
 
-  const { content, translations, ...chapter } = await chapterDb.findUnique(
+  const { content, translations: current, ...chapter } = await chapters.findUnique(
     {
       where: { id },
       select: {
@@ -98,14 +98,14 @@ const get = async (actor, id) => {
     },
   );
 
-  return { ...chapter, content, translation: translations[0] ?? null };
+  return { ...chapter, content, translation: current[0] ?? null };
 };
 
 // Edits the translated title only; status and content are untouched.
 const update = async (actor, id, { title }) => {
   await requireChapter(actor, id);
 
-  return chapterDb.update({
+  return chapters.update({
     where: { id },
     data: { title },
     select: summarySelect,
@@ -132,7 +132,7 @@ const review = async (actor, id, { action, note }) => {
 
   const result = await transition(id, "REVIEW", { status: "EDITING" });
 
-  await translationDb.updateMany({
+  await translations.updateMany({
     where: { chapterId: id, isCurrent: true },
     data: { note },
   });

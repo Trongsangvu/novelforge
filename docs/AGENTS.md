@@ -115,13 +115,13 @@ worker.js       entry tiến trình worker
 
 - JavaScript (CommonJS hoặc ESM theo `package.json` hiện có; không trộn). Không thêm TypeScript khi chưa được yêu cầu.
 - `async/await`, không dùng callback lồng nhau.
-- Trong service, đặt tên riêng cho model Prisma một lần ở đầu file (sau import), rồi dùng tên đó thay vì `prisma.<model>` lặp lại. Tên có hậu tố `Db`, kèm đúng dòng chú thích này:
+- Trong service, đặt tên riêng cho model Prisma một lần ở đầu file (sau import), rồi dùng tên đó thay vì `prisma.<model>` lặp lại. Tên là dạng số nhiều của model (`novels`, `chapters`, `refreshTokens`), kèm đúng dòng chú thích này:
   ```js
   // Model delegates, named once so queries below read shorter.
-  const novelDb = prisma.novel;
-  const chapterDb = prisma.chapter;
+  const novels = prisma.novel;
+  const chapters = prisma.chapter;
   ```
-  Chỉ khai báo model file thực sự dùng. Không áp dụng cho `prisma.$transaction` và các hàm không phải model.
+  Biến cục bộ không được trùng tên các biến này (đổi tên biến cục bộ, ví dụ `accounts`). Chỉ khai báo model file thực sự dùng. Không áp dụng cho `prisma.$transaction` và các hàm không phải model.
 - Log bằng `utils/logger.js` (pino), không dùng `console.log` trong code chính.
 - Lỗi nghiệp vụ ném `new AppError(code, message, httpStatus)`, không trả chuỗi lỗi tự do.
 - Không thêm thư viện mới khi thư viện trong `docs/TECH_STACK.md` đã làm được. Cần thêm thì nêu lý do trong mô tả thay đổi.
