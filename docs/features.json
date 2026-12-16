@@ -50,8 +50,8 @@
     "F-RD-01": { "status": "implemented", "endpoints": ["GET /novels/featured", "GET /novels/rankings", "GET /genres", "GET /updates"], "files": ["routes/public.routes.js", "controllers/public.controller.js", "services/public.service.js", "requests/public.request.js"], "tests": [] },
     "F-RD-02": { "status": "implemented", "endpoints": ["GET /novels", "GET /novels/:slug", "GET /novels/:slug/chapters"], "files": ["routes/public.routes.js", "controllers/public.controller.js", "services/public.service.js", "requests/public.request.js"], "tests": [] },
     "F-RD-03": { "status": "implemented", "endpoints": ["GET /novels/:slug/chapters/:number"], "files": ["routes/public.routes.js", "controllers/public.controller.js", "services/public.service.js", "requests/public.request.js"], "tests": [] },
-    "F-RD-04": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
-    "F-RD-05": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
+    "F-RD-04": { "status": "done", "endpoints": ["PUT /me/progress"], "files": ["routes/reader.routes.js", "controllers/reader.controller.js", "services/reader.service.js", "requests/reader.request.js"], "tests": ["tests/services/reader.service.test.js", "tests/routes/reader.routes.test.js"] },
+    "F-RD-05": { "status": "done", "endpoints": ["GET /me/bookmarks", "PUT /me/bookmarks/:novelId", "DELETE /me/bookmarks/:novelId", "GET /me/history"], "files": ["routes/reader.routes.js", "controllers/reader.controller.js", "services/reader.service.js", "requests/reader.request.js"], "tests": ["tests/services/reader.service.test.js", "tests/routes/reader.routes.test.js"] },
     "F-RD-06": { "status": "planned", "endpoints": [], "files": [], "tests": [] },
 
     "F-EX-01": { "status": "planned", "endpoints": [], "files": [], "tests": [] },

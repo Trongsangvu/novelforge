@@ -166,10 +166,10 @@ Quy ước chung của nhóm này (không cần đăng nhập, trả `{ data }` 
 
 | Method | Path | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| GET | `/me/bookmarks` | Reader+ | Truyện đã đánh dấu |
+| GET | `/me/bookmarks` | Reader+ | Truyện đã đánh dấu (`?limit=&cursor=`) |
 | PUT | `/me/bookmarks/:novelId` | Reader+ | Đánh dấu truyện |
 | DELETE | `/me/bookmarks/:novelId` | Reader+ | Bỏ đánh dấu |
-| GET | `/me/history` | Reader+ | Đọc gần đây (kèm tiến độ) |
+| GET | `/me/history` | Reader+ | Đọc gần đây (kèm tiến độ, `?limit=&cursor=`) |
 | PUT | `/me/progress` | Reader+ | Lưu vị trí đọc |
 
 **PUT `/me/progress`**
@@ -177,6 +177,13 @@ Quy ước chung của nhóm này (không cần đăng nhập, trả `{ data }` 
 ```json
 { "novelId": "ckx2", "chapterId": "ckx3", "position": 0.42 }
 ```
+
+- Mọi endpoint `/me/*` cần đăng nhập (mọi vai trò) và chỉ đọc/ghi dữ liệu của chính người gọi.
+- `GET /me/bookmarks` trả `{ data, meta }` (cursor = `novelId`), mới đánh dấu trước. Mỗi phần tử: `{ bookmarkedAt, novel }` với `novel` cùng dạng thẻ truyện của `GET /novels`.
+- `PUT /me/bookmarks/:novelId` → `{ novelId, bookmarked: true }`; gọi lại không đổi gì. Truyện không tồn tại hoặc chưa có chương xuất bản → `404 NOT_FOUND`.
+- `DELETE /me/bookmarks/:novelId` → `{ novelId, bookmarked: false }`; bỏ đánh dấu chưa có cũng không lỗi.
+- `PUT /me/progress` mỗi truyện lưu một vị trí (ghi đè lần trước). `position` từ 0 đến 1 (tỉ lệ cuộn trong chương). `chapterId` phải là chương `PUBLISHED` của `novelId`, nếu không → `404`; `position` ngoài khoảng → `400`. Trả `{ novelId, chapterId, position, updatedAt }`.
+- `GET /me/history` trả `{ data, meta }` (cursor = `novelId`), đọc gần nhất trước. Mỗi phần tử: `{ novel, chapter: { id, number, title }, position, readAt }`; frontend dùng để mở lại đúng chương và vị trí cuộn.
 
 ---
 

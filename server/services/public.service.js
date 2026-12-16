@@ -269,6 +269,8 @@ const updates = async ({ limit }) => {
   }));
 };
 
+export { cardSelect, presentCard };
+
 export default {
   listNovels,
   featured,

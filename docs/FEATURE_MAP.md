@@ -1,7 +1,7 @@
 <!-- Sinh tự động từ docs/features.json bằng `yarn features:render`. Không sửa tay. -->
 # Bản đồ tính năng
 
-Tổng 51: ✅ done 13 · 🟨 implemented 9 · ⬜ planned 29
+Tổng 51: ✅ done 15 · 🟨 implemented 9 · ⬜ planned 27
 
 `implemented` = có code nhưng chưa có test chứng minh tiêu chí chấp nhận. Chỉ nâng lên `done` khi test đã có (xem mục Kiểm chứng trong AGENTS.md).
 
@@ -49,8 +49,8 @@ Tổng 51: ✅ done 13 · 🟨 implemented 9 · ⬜ planned 29
 | F-RD-01 | Trang chủ | 🟨 implemented | `GET /novels/featured`<br>`GET /novels/rankings`<br>`GET /genres`<br>`GET /updates` |  |
 | F-RD-02 | Trang truyện | 🟨 implemented | `GET /novels`<br>`GET /novels/:slug`<br>`GET /novels/:slug/chapters` |  |
 | F-RD-03 | Trang đọc chương | 🟨 implemented | `GET /novels/:slug/chapters/:number` |  |
-| F-RD-04 | Lưu vị trí đọc | ⬜ planned |  |  |
-| F-RD-05 | Bookmark, lịch sử | ⬜ planned |  |  |
+| F-RD-04 | Lưu vị trí đọc | ✅ done | `PUT /me/progress` | `tests/services/reader.service.test.js`<br>`tests/routes/reader.routes.test.js` |
+| F-RD-05 | Bookmark, lịch sử | ✅ done | `GET /me/bookmarks`<br>`PUT /me/bookmarks/:novelId`<br>`DELETE /me/bookmarks/:novelId`<br>`GET /me/history` | `tests/services/reader.service.test.js`<br>`tests/routes/reader.routes.test.js` |
 | F-RD-06 | SEO | ⬜ planned |  |  |
 | F-EX-01 | Xuất EPUB / PDF / TXT | ⬜ planned |  |  |
 | F-EX-02 | Giới hạn | ⬜ planned |  |  |
