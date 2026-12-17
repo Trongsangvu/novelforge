@@ -1,5 +1,6 @@
 import prisma from "../configs/prisma-client.js";
 import { AppError } from "../utils/app-error.js";
+import { buildInsensitiveSearch } from "../utils/search.util.js";
 import novelService from "./novel.service.js";
 
 // Model delegates, named once so queries below read shorter.
@@ -44,12 +45,7 @@ const list = async (actor, novelId, { category, approved, q }) => {
       novelId,
       ...(category && { category }),
       ...(approved !== undefined && { approved }),
-      ...(q && {
-        OR: [
-          { source: { contains: q, mode: "insensitive" } },
-          { target: { contains: q, mode: "insensitive" } },
-        ],
-      }),
+      ...buildInsensitiveSearch(["source", "target"], q),
     },
     orderBy: [{ category: "asc" }, { source: "asc" }],
   });

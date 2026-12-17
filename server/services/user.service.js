@@ -1,6 +1,7 @@
 import prisma from "../configs/prisma-client.js";
 import { AppError } from "../utils/app-error.js";
 import { hashPassword } from "../utils/password.util.js";
+import { buildInsensitiveSearch } from "../utils/search.util.js";
 
 // Model delegates, named once so queries below read shorter.
 const users = prisma.user;
@@ -51,12 +52,7 @@ const list = async ({ role, q, limit, cursor }) => {
   const rows = await users.findMany({
     where: {
       ...(role && { role }),
-      ...(q && {
-        OR: [
-          { email: { contains: q, mode: "insensitive" } },
-          { displayName: { contains: q, mode: "insensitive" } },
-        ],
-      }),
+      ...buildInsensitiveSearch(["email", "displayName"], q),
     },
     select: userSelect,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],

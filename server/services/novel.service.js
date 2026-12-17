@@ -6,6 +6,7 @@ import storage from "../integrations/storage/r2.storage.js";
 import { AppError } from "../utils/app-error.js";
 import { logError } from "../utils/log.util.js";
 import { pickFreeSlug, slugify } from "../utils/slug.util.js";
+import { buildInsensitiveSearch } from "../utils/search.util.js";
 
 // Model delegates, named once so queries below read shorter.
 const novels = prisma.novel;
@@ -136,12 +137,7 @@ const list = async (actor, { status, genreId, assignee, q, limit, cursor }) => {
     ...(status && { status }),
     ...(genreId && { genres: { some: { genreId } } }),
     ...(mine && { assignees: { some: { userId: actor.id } } }),
-    ...(q && {
-      OR: [
-        { originalTitle: { contains: q, mode: "insensitive" } },
-        { title: { contains: q, mode: "insensitive" } },
-      ],
-    }),
+    ...buildInsensitiveSearch(["originalTitle", "title"], q),
   };
 
   const rows = await novels.findMany({
