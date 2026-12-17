@@ -55,6 +55,11 @@ jobs:
       - name: Lint
         run: yarn lint --max-warnings 0
 
+      # LayoutProps / PageProps are generated into .next/types, which is
+      # git-ignored, so a fresh checkout needs them generated first.
+      - name: Generate Next.js route types
+        run: yarn next typegen
+
       - name: Typecheck
         run: yarn tsc --noEmit
 
