@@ -1,0 +1,102 @@
+name: Client CI
+
+on:
+  pull_request:
+    paths:
+      - "client/**"
+      - ".github/workflows/client-ci.yml"
+  push:
+    branches: [master]
+    paths:
+      - "client/**"
+      - ".github/workflows/client-ci.yml"
+
+concurrency:
+  group: client-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: client · lint · typecheck · build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Corepack and Yarn
+        run: |
+          npm install --global corepack
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      - name: Verify package manager
+        run: |
+          node --version
+          yarn --version
+          test "$(yarn --version)" = "4.18.0"
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Lint
+        run: yarn lint --max-warnings 0
+
+      - name: Typecheck
+        run: yarn tsc --noEmit
+
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: client/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('client/yarn.lock') }}-${{ hashFiles('client/src/**') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('client/yarn.lock') }}-
+
+      - name: Build
+        run: yarn build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  audit:
+    name: client · dependency audit (high+)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    defaults:
+      run:
+        working-directory: client
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Corepack and Yarn
+        run: |
+          npm install --global corepack
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Dependency audit (high+)
+        run: yarn npm audit --environment production --severity high

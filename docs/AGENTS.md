@@ -157,7 +157,7 @@ Một thay đổi chỉ "xong" khi có **bằng chứng chạy được**, khôn
    - mọi tiêu chí đã có test chạy qua → `done`, điền `tests: [...]`;
    - không được nâng `done` bằng cách thêm test rỗng hoặc test không assert gì.
 4. **Thêm/đổi endpoint** → khai báo trong `docs/API.md` và gắn vào một tính năng trong `features.json`; `yarn features:check` sẽ chặn route mồ côi hoặc doc lệch code.
-5. **Không làm yếu rào chắn để qua CI:** không `eslint-disable` cho các luật kiến trúc, không xóa/skip test, không sửa `ci.yml` hay `eslint.config.js` để hết đỏ. Nếu rào chắn sai, dừng lại và hỏi.
+5. **Không làm yếu rào chắn để qua CI:** không `eslint-disable` cho các luật kiến trúc, không xóa/skip test, không sửa các workflow trong `.github/workflows/` (`server-ci.yml`, `client-ci.yml`, `guards.yml`) hay `eslint.config.js` để hết đỏ. Nếu rào chắn sai, dừng lại và hỏi.
 6. **Báo cáo trung thực:** liệt kê điều đã kiểm chứng, điều chưa kiểm chứng và lý do. Chức năng chưa có test chỉ được gọi là `implemented`.
 
 ### Rào chắn tự động (CI sẽ chặn)

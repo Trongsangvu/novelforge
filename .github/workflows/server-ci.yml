@@ -1,0 +1,101 @@
+name: Server CI
+
+on:
+  pull_request:
+    paths:
+      - "server/**"
+      - "docs/**"
+      - ".github/workflows/server-ci.yml"
+  push:
+    branches: [master]
+    paths:
+      - "server/**"
+      - "docs/**"
+      - ".github/workflows/server-ci.yml"
+
+concurrency:
+  group: server-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: lint · features · schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Corepack and Yarn
+        run: |
+          npm install --global corepack
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      - name: Verify package manager
+        run: |
+          node --version
+          yarn --version
+          test "$(yarn --version)" = "4.18.0"
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Lint (architecture rules, zero warnings)
+        run: yarn lint
+
+      - name: Feature map matches SPEC.md, API.md and routes
+        run: yarn features:check
+
+      - name: Prisma schema is valid
+        run: yarn prisma validate
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+
+  audit:
+    name: dependency audit (high+)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    defaults:
+      run:
+        working-directory: server
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Corepack and Yarn
+        run: |
+          npm install --global corepack
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      - name: Verify package manager
+        run: |
+          yarn --version
+          test "$(yarn --version)" = "4.18.0"
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Dependency audit (high+)
+        run: yarn npm audit --environment production --severity high
