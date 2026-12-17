@@ -1,4 +1,5 @@
-import { geistMono, geistSans } from "@/configs/fonts";
+import { geistMono, geistSans, notoSerif } from "@/configs/fonts";
+import SessionRefresher from "@/features/auth/components/session-refresher";
 import { getSiteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import "./globals.css";
@@ -16,10 +17,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${notoSerif.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <SessionRefresher />
+        {children}
+      </body>
     </html>
   );
 }

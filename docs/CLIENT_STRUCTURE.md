@@ -9,7 +9,7 @@ Nguyên tắc: **`app/` chỉ chứa route (mỏng)**, logic và UI theo nghiệ
 ```
 client/
 ├─ public/                         ảnh tĩnh, logo
-├─ .env.example                    NEXT_PUBLIC_API_URL
+├─ .env.example                    API_URL, NEXT_PUBLIC_GOOGLE_CLIENT_ID
 └─ src/
    ├─ app/                         ROUTE — chỉ ghép layout + gọi feature
    │  ├─ layout.tsx                root layout (font, globals.css)
@@ -23,6 +23,7 @@ client/
    │  ├─ (auth)/
    │  │  ├─ layout.tsx
    │  │  └─ login/page.tsx                    5. Đăng nhập / Đăng ký
+   │  ├─ api/auth/                 route handler: login, google, refresh, renew, logout, clear-session
    │  └─ admin/                    nhóm quản trị, sidebar + kiểm tra quyền
    │     ├─ layout.tsx
    │     ├─ page.tsx                          6. Dashboard · danh sách truyện
@@ -36,8 +37,8 @@ client/
    │
    ├─ features/                    theo nghiệp vụ, khớp tên tầng ở BE
    │  └─ <feature>/
-   │     ├─ api.ts                 hàm gọi BE bằng apiFetch (1 endpoint = 1 hàm)
-   │     ├─ types.ts               kiểu dữ liệu request/response
+   │     ├─ services/<name>-service.ts   gọi BE (server) hoặc route handler (trình duyệt) bằng apiFetch
+   │     ├─ types/<name>.ts        kiểu dữ liệu request/response
    │     ├─ schema.ts              validate form phía client (nếu cần)
    │     ├─ hooks.ts               hook dùng api (SWR/React Query nếu chọn)
    │     └─ components/            UI riêng của feature
@@ -54,11 +55,11 @@ client/
    │  │  ├─ error.ts               ApiError, fieldErrors, mã lỗi
    │  │  ├─ response.ts            kiểu {data}, {data, meta}, job 202
    │  │  └─ logger.ts              log lỗi phía server
-   │  ├─ auth/                     giữ access token trong bộ nhớ, tự refresh, hook useUser
+   │  ├─ auth/                     cookies.ts (tên cookie), session.ts (tạo/xóa/đọc phiên), current-user.ts, redirect.ts
    │  └─ utils/                    format ngày, cn(), debounce…
    │
    ├─ configs/                     hằng số cấu hình (fonts.ts, routes, nav menu)
-   └─ proxy.ts                     (tuỳ chọn) chặn /admin khi chưa đăng nhập
+   └─ proxy.ts                     chặn route cần đăng nhập, gia hạn access token hết hạn, kiểm tra vai trò vào /admin
 ```
 
 ## Quy tắc
@@ -67,11 +68,11 @@ client/
 2. **Gọi BE chỉ qua `lib/api/fetch.ts`** (từ `features/*/api.ts`). Không dùng `fetch` trực tiếp tới BE ở component.
 3. **Feature không import chéo nhau.** Cần dùng chung thì đưa lên `components/`, `lib/` hoặc truyền qua props.
 4. **`components/ui` không import `features/`.**
-5. **Auth:** access token (JWT 15 phút) giữ trong bộ nhớ, không lưu `localStorage`. Refresh token là cookie `nf_refresh` do BE đặt; `apiFetch` đã gửi `credentials: "include"`. Hết hạn → gọi `POST /auth/refresh` rồi thử lại một lần.
+5. **Auth (BFF):** trình duyệt không giữ token và không gọi thẳng BE. `apiFetch` ở server gọi BE (`API_URL`), ở trình duyệt gọi route handler của app (`/api/*`). Đăng nhập: `app/api/auth/{login,google}` → `authService` → BE → `createSession` đặt cookie `httpOnly` trên origin FE: `nf_session` (access JWT), `nf_role` (chỉ để điều hướng), `nf_refresh` (path `/api/auth`), cùng `nf_expires_at` (không httpOnly, giờ hết hạn access token) và `nf_remember` (`0` → cookie phiên). Các cookie sống bằng refresh token, access token hết hạn thì: `proxy.ts` chuyển tới `/api/auth/renew` (refresh rồi quay lại trang), hoặc `SessionRefresher` tự gọi `POST /api/auth/refresh` trước hạn 1 phút. BE yêu cầu header `Origin` = `WEB_ORIGIN` khi refresh/logout, nên route handler gửi `Origin` (`getOrigin`, `SITE_URL`). Server component dùng `getCurrentUser`/`requireUser`/`withSession` (`lib/auth/current-user.ts`); 401 → `/api/auth/clear-session`.
 6. **Phân quyền UI** chỉ để ẩn/hiện; quyền thật do BE quyết định (`403 FORBIDDEN`).
 7. **Việc chạy lâu** (crawl, dịch, xuất file): BE trả `202 { jobId }`. Client theo dõi bằng `GET /jobs/:id` hoặc SSE `GET /jobs/:id/stream` ở feature `jobs`.
 8. **Phân trang** theo cursor (`meta.nextCursor`, `limit`), danh sách chương dùng `?from=`.
-9. Tên file: `kebab-case` cho file thường, `PascalCase` cho component (`NovelCard.tsx`). Đường dẫn route theo tiếng Anh, chữ hiển thị theo tiếng Việt.
+9. Tên file: `kebab-case` cho mọi file, kể cả component (`novel-card.tsx`; tên export vẫn là PascalCase). Đường dẫn route theo tiếng Anh, chữ hiển thị theo tiếng Việt.
 
 ## Ánh xạ màn hình → feature
 

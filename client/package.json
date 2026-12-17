@@ -9,9 +9,11 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "formik": "^2.4.9",
     "next": "16.5.2",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
