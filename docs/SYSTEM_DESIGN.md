@@ -332,12 +332,12 @@ Tiền tố `/api/v1`; mọi body và query được kiểm tra bằng Zod schem
 | --- | --- | --- |
 | Auth | `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me` | Công khai / đã đăng nhập |
 | Truyện (public) | `GET /novels`, `GET /novels/:slug`, `GET /novels/:slug/chapters`, `GET /novels/:slug/chapters/:number` | Công khai (chỉ chương đã xuất bản) |
-| Quản lý truyện | `POST /admin/novels`, `PATCH /admin/novels/:id`, `DELETE /admin/novels/:id`, `PUT /admin/novels/:id/assignees` | Editor, Admin |
-| Chương | `GET /admin/chapters/:id`, `PATCH /admin/chapters/:id`, `POST /admin/chapters/:id/status` | Translator (truyện được gán), Editor |
-| Bản dịch | `GET /admin/chapters/:id/translations`, `POST /admin/chapters/:id/translations` (lưu phiên bản), `POST /admin/chapters/:id/translate` (tạo job AI), `POST /admin/translate/segment` (dịch lại 1 đoạn) | Translator, Editor |
-| Glossary | `GET/POST /admin/novels/:id/glossary`, `PATCH/DELETE /admin/glossary/:termId`, `POST /admin/novels/:id/glossary/import` | Translator, Editor |
-| Crawl | `POST /admin/crawl/preview` (xem thử URL), `POST /admin/crawl` (tạo job), `GET /admin/sources`, `PATCH /admin/sources/:id` | Editor, Admin |
-| Job | `GET /admin/jobs`, `GET /admin/jobs/:id`, `POST /admin/jobs/:id/retry`, `GET /admin/jobs/:id/stream` (SSE) | Translator trở lên |
+| Quản lý truyện | `POST /novels`, `PATCH /novels/:id`, `DELETE /novels/:id`, `PUT /novels/:id/assignees` | Editor, Admin |
+| Chương | `GET /chapters/:id`, `PATCH /chapters/:id`, `POST /chapters/:id/status` | Translator (truyện được gán), Editor |
+| Bản dịch | `GET /chapters/:id/translations`, `POST /chapters/:id/translations` (lưu phiên bản), `POST /chapters/:id/translate` (tạo job AI), `POST /translate/segment` (dịch lại 1 đoạn) | Translator, Editor |
+| Glossary | `GET/POST /glossary`, `PATCH/DELETE /glossary/:termId`, `POST /glossary/import` | Translator, Editor |
+| Crawl | `POST /crawl/preview` (xem thử URL), `POST /crawl` (tạo job), `GET /admin/sources`, `PATCH /admin/sources/:id` | Editor, Admin |
+| Job | `GET /jobs`, `GET /jobs/:id`, `POST /jobs/:id/retry`, `GET /jobs/:id/stream` (SSE) | Translator trở lên |
 | Độc giả | `GET/POST/DELETE /me/bookmarks`, `PUT /me/progress`, `GET /me/history` | Reader trở lên |
 | Xuất file | `POST /exports`, `GET /exports/:id` (trả link R2 có hạn) | Reader trở lên |
 | Người dùng | `GET /admin/users`, `PATCH /admin/users/:id/role` | Admin |

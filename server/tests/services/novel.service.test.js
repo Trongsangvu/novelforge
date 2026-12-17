@@ -67,6 +67,21 @@ describe("F-NV-01 create novel", () => {
     );
   });
 
+  test("a title that matches a reserved path segment never becomes that slug", async () => {
+    for (const title of ["Manage", "Featured", "Rankings"]) {
+      const db = stubCreate();
+      await novelService.create(editor, {
+        originalTitle: "x",
+        title,
+        genreIds: [],
+      });
+      assert.equal(
+        db.create.mock.calls.at(-1).arguments[0].data.slug,
+        `${title.toLowerCase()}-2`,
+      );
+    }
+  });
+
   test("a taken slug gets a numeric suffix", async () => {
     const db = stubCreate({ slugs: ["kiem-khach", "kiem-khach-2"] });
     await novelService.create(editor, {

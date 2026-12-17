@@ -19,6 +19,8 @@ const COVER_MAX_PIXELS = 40_000_000;
 const COVER_BOUNDS = { width: 1200, height: 1800 };
 const MAX_SLUG_ATTEMPTS = 5;
 
+const RESERVED_SLUGS = ["featured", "rankings", "manage"];
+
 // Chapter statuses that already have a translation (RAW / TRANSLATING do not).
 const TRANSLATED = ["MACHINE_TRANSLATED", "EDITING", "REVIEW", "PUBLISHED"];
 
@@ -181,7 +183,10 @@ const create = async (_actor, input) => {
       select: { slug: true },
     });
 
-    const slug = pickFreeSlug(base, new Set(rows.map((r) => r.slug)));
+    const slug = pickFreeSlug(
+      base,
+      new Set([...RESERVED_SLUGS, ...rows.map((r) => r.slug)]),
+    );
 
     try {
       const novel = await novels.create({

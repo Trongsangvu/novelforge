@@ -86,7 +86,7 @@ worker.js       entry tiến trình worker
 
 - Base `/api/v1`. Thành công: `{ data }` hoặc `{ data, meta }`. Lỗi: `{ error: { code, message, details } }` qua `errorHandler`.
 - Mọi endpoint có body/query phải có schema Zod trong `requests/` và dùng middleware `validate`.
-- Mọi endpoint `/admin/*` phải có `tokenRequired(...roles)` (hoặc shortcut như `adminTokenRequired`). Quyền theo truyện (Translator chỉ sửa truyện được gán) kiểm tra trong service bằng `NovelAssignee`.
+- Mọi endpoint quản lý (không công khai) và mọi endpoint `/admin/*` phải có `tokenRequired(...roles)` (hoặc shortcut như `adminTokenRequired`). Quyền theo truyện (Translator chỉ sửa truyện được gán) kiểm tra trong service bằng `NovelAssignee`.
 - Thêm hoặc đổi endpoint → cập nhật `docs/API.md` trong cùng thay đổi.
 
 ### Database

@@ -67,11 +67,11 @@ const stubDb = ({ ch = chapter(), assignees = ["t1"], updated = 1 } = {}) => {
   return { updateMany };
 };
 
-const api = "/api/v1/admin";
+const api = "/api/v1";
 
 describe("authentication and roles", () => {
   const routes = [
-    ["get", `${api}/novels/n1/chapters`],
+    ["get", `${api}/novels/manage/n1/chapters`],
     ["get", `${api}/chapters/c1`],
     ["patch", `${api}/chapters/c1`],
     ["post", `${api}/chapters/c1/submit`],
@@ -101,11 +101,11 @@ describe("authentication and roles", () => {
   });
 });
 
-describe("F-CH-01 GET /admin/novels/:id/chapters", () => {
+describe("F-CH-01 GET /novels/manage/:id/chapters", () => {
   test("returns { data, meta } for an editor", async () => {
     stubDb();
     const res = await request(app)
-      .get(`${api}/novels/n1/chapters?status=REVIEW&from=1&limit=10`)
+      .get(`${api}/novels/manage/n1/chapters?status=REVIEW&from=1&limit=10`)
       .set(loginAs("editor"));
     assert.equal(res.status, 200);
     assert.equal(res.body.data[0].id, "c1");
@@ -115,7 +115,7 @@ describe("F-CH-01 GET /admin/novels/:id/chapters", () => {
   test("an unknown status filter is a validation error", async () => {
     stubDb();
     const res = await request(app)
-      .get(`${api}/novels/n1/chapters?status=NOPE`)
+      .get(`${api}/novels/manage/n1/chapters?status=NOPE`)
       .set(loginAs("editor"));
     assert.equal(res.status, 400);
     assert.equal(res.body.error.code, "VALIDATION_ERROR");
@@ -124,7 +124,7 @@ describe("F-CH-01 GET /admin/novels/:id/chapters", () => {
   test("limit above the maximum is rejected", async () => {
     stubDb();
     const res = await request(app)
-      .get(`${api}/novels/n1/chapters?limit=1000`)
+      .get(`${api}/novels/manage/n1/chapters?limit=1000`)
       .set(loginAs("editor"));
     assert.equal(res.status, 400);
   });
@@ -132,13 +132,13 @@ describe("F-CH-01 GET /admin/novels/:id/chapters", () => {
   test("an unassigned translator gets 403", async () => {
     stubDb({ assignees: [] });
     const res = await request(app)
-      .get(`${api}/novels/n1/chapters`)
+      .get(`${api}/novels/manage/n1/chapters`)
       .set(loginAs("translator"));
     assert.equal(res.status, 403);
   });
 });
 
-describe("F-CH-02 GET /admin/chapters/:id", () => {
+describe("F-CH-02 GET /chapters/:id", () => {
   test("returns content and current translation", async () => {
     stubDb({
       ch: chapter({
@@ -170,7 +170,7 @@ describe("F-CH-02 GET /admin/chapters/:id", () => {
   });
 });
 
-describe("F-CH-03 PATCH /admin/chapters/:id", () => {
+describe("F-CH-03 PATCH /chapters/:id", () => {
   test("updates the title", async () => {
     stubDb();
     const res = await request(app)
@@ -194,7 +194,7 @@ describe("F-CH-03 PATCH /admin/chapters/:id", () => {
   });
 });
 
-describe("F-WF-01 POST /admin/chapters/:id/submit", () => {
+describe("F-WF-01 POST /chapters/:id/submit", () => {
   test("moves an EDITING chapter to REVIEW", async () => {
     const { updateMany } = stubDb({ ch: chapter({ status: "EDITING" }) });
     const res = await request(app)
@@ -214,7 +214,7 @@ describe("F-WF-01 POST /admin/chapters/:id/submit", () => {
   });
 });
 
-describe("F-WF-02 POST /admin/chapters/:id/review", () => {
+describe("F-WF-02 POST /chapters/:id/review", () => {
   test("approve publishes the chapter", async () => {
     const { updateMany } = stubDb();
     const res = await request(app)

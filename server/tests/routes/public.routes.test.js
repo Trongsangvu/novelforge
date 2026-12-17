@@ -79,12 +79,12 @@ describe("F-RD-01 fixed paths are not treated as a slug", () => {
       { id: "g1", name: "Kiếm hiệp", slug: "kiem-hiep" },
     ]);
     replace(prisma.chapter, "findMany", async () => []);
-    const genres = await request(app).get(`${api}/genres`);
+    const genres = await request(app).get(`${api}/public/genres`);
     assert.equal(genres.status, 200);
     assert.equal(genres.body.data[0].slug, "kiem-hiep");
-    const updates = await request(app).get(`${api}/updates?limit=5`);
+    const updates = await request(app).get(`${api}/public/updates?limit=5`);
     assert.equal(updates.status, 200);
-    const tooMany = await request(app).get(`${api}/updates?limit=0`);
+    const tooMany = await request(app).get(`${api}/public/updates?limit=0`);
     assert.equal(tooMany.status, 400);
   });
 });

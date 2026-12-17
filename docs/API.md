@@ -12,6 +12,8 @@ REST API của `novelforge-server`. Base URL: `/api/v1`. Dữ liệu vào/ra là
 
 ### Quyền
 
+URL đặt theo resource (`/novels`, `/chapters`, `/glossary`, `/jobs`...), endpoint công khai và endpoint quản lý nằm chung một router; quyền được quyết định ở từng endpoint, không phải ở prefix. `/me` là tài nguyên cá nhân, `/admin/*` chỉ dành cho Admin (người dùng, AI, nguồn crawl). Vì `/novels/:slug` (công khai) và `/novels/:id` (quản lý) cùng dạng URL, phần đọc dành cho quản lý nằm dưới `/novels/manage` (danh sách, chi tiết, chương mọi trạng thái); các slug `manage`, `featured`, `rankings` được giữ chỗ, không truyện nào được dùng. Translator chỉ thao tác trên truyện được gán, kiểm tra trong service.
+
 Ký hiệu trong bảng: `Public` (không cần đăng nhập), `Reader+` (Reader trở lên), `Translator+` (Translator trở lên), `Translator*` (Translator được gán truyện đó, hoặc Editor/Admin), `Editor+`, `Admin`.
 
 ### Phản hồi thành công
@@ -73,7 +75,7 @@ Endpoint tạo việc chạy lâu trả về `202 Accepted`:
 { "data": { "jobId": "translate:ckx9ab:4", "status": "QUEUED" } }
 ```
 
-Theo dõi bằng `GET /admin/jobs/:id` hoặc SSE `GET /admin/jobs/:id/stream`.
+Theo dõi bằng `GET /jobs/:id` hoặc SSE `GET /jobs/:id/stream`.
 
 ---
 
@@ -126,8 +128,8 @@ Chi tiết khác (đều trả `{ data }`):
 | GET | `/novels/:slug` | Public | Chi tiết truyện |
 | GET | `/novels/:slug/chapters` | Public | Mục lục (chỉ chương đã xuất bản, `?from=&limit=`) |
 | GET | `/novels/:slug/chapters/:number` | Public | Nội dung chương đã xuất bản |
-| GET | `/genres` | Public | Danh sách thể loại |
-| GET | `/updates` | Public | Chương vừa xuất bản (khối "Vừa dịch xong", `?limit=`) |
+| GET | `/public/genres` | Public | Danh sách thể loại |
+| GET | `/public/updates` | Public | Chương vừa xuất bản (khối "Vừa dịch xong", `?limit=`) |
 
 Quy ước chung của nhóm này (không cần đăng nhập, trả `{ data }` hoặc `{ data, meta }`):
 
@@ -138,7 +140,7 @@ Quy ước chung của nhóm này (không cần đăng nhập, trả `{ data }` 
 - `GET /novels/:slug` trả dạng truyện ở trên cộng `originalTitle`, `description`, `firstChapter`, `latestChapter` (`{ number, title, publishedAt }`, dùng cho "đọc từ đầu" / chương mới nhất).
 - `GET /novels/:slug/chapters` trả `{ data, meta }` sắp theo `number` tăng dần từ `from` (mặc định 1), `limit` mặc định 20, tối đa 100; `meta`: `{ nextFrom, limit }`. Mỗi phần tử: `number`, `title`, `publishedAt`.
 - `GET /novels/:slug/chapters/:number`: `translator` là tên người dịch bản hiện tại (`null` nếu bản AI chưa ai sửa), `editor` là biên tập viên được gán cho truyện (`null` nếu chưa gán); `prev`/`next` là số chương đã xuất bản liền kề hoặc `null`.
-- `GET /genres` trả `[{ id, name, slug }]` theo tên. `GET /updates` trả `[{ novel: { slug, title, coverUrl }, chapter: { number, title, publishedAt } }]`, mới xuất bản trước, `limit` mặc định 20, tối đa 100.
+- `GET /public/genres` trả `[{ id, name, slug }]` theo tên. `GET /public/updates` trả `[{ novel: { slug, title, coverUrl }, chapter: { number, title, publishedAt } }]`, mới xuất bản trước, `limit` mặc định 20, tối đa 100.
 
 **GET `/novels/:slug/chapters/:number`**
 
@@ -191,15 +193,15 @@ Quy ước chung của nhóm này (không cần đăng nhập, trả `{ data }` 
 
 | Method | Path | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| GET | `/admin/novels` | Translator+ | Danh sách (Translator chỉ thấy truyện được gán); `?status=&genreId=&assignee=me&q=&limit=&cursor=` |
-| POST | `/admin/novels` | Editor+ | Tạo truyện |
-| GET | `/admin/novels/:id` | Translator* | Chi tiết + thống kê tiến độ |
-| PATCH | `/admin/novels/:id` | Editor+ | Sửa thông tin, cấu hình dịch |
-| DELETE | `/admin/novels/:id` | Editor+ | Xóa truyện |
-| POST | `/admin/novels/:id/cover` | Editor+ | Tải ảnh bìa (`multipart/form-data`, field `file`) |
-| PUT | `/admin/novels/:id/assignees` | Editor+ | Gán người phụ trách |
+| GET | `/novels/manage` | Translator+ | Danh sách (Translator chỉ thấy truyện được gán); `?status=&genreId=&assignee=me&q=&limit=&cursor=` |
+| POST | `/novels` | Editor+ | Tạo truyện |
+| GET | `/novels/manage/:id` | Translator* | Chi tiết + thống kê tiến độ |
+| PATCH | `/novels/:id` | Editor+ | Sửa thông tin, cấu hình dịch |
+| DELETE | `/novels/:id` | Editor+ | Xóa truyện |
+| POST | `/novels/:id/cover` | Editor+ | Tải ảnh bìa (`multipart/form-data`, field `file`) |
+| PUT | `/novels/:id/assignees` | Editor+ | Gán người phụ trách |
 
-**POST `/admin/novels`**
+**POST `/novels`**
 
 ```json
 // request
@@ -218,7 +220,7 @@ Quy ước chung của nhóm này (không cần đăng nhập, trả `{ data }` 
 { "data": { "id": "ckx2", "slug": "kiem-khach-phuong-bac", ... } }
 ```
 
-**PUT `/admin/novels/:id/assignees`**
+**PUT `/novels/:id/assignees`**
 
 ```json
 { "assignees": [ { "userId": "u1", "role": "TRANSLATOR" }, { "userId": "u2", "role": "EDITOR" } ] }
@@ -226,13 +228,13 @@ Quy ước chung của nhóm này (không cần đăng nhập, trả `{ data }` 
 
 Chi tiết khác (đều trả `{ data }`):
 
-- `POST /admin/novels` bắt buộc `originalTitle`, `title`; tùy chọn `author`, `description`, `genreIds`, `status` (mặc định `ONGOING`), `defaultProvider` (một khóa AI provider hoặc `null`), `style`, `autoTranslate` (mặc định `false`). `slug` sinh từ `title` (bỏ dấu), trùng thì thêm hậu tố `-2`, `-3`…; `slug` không đổi khi sửa tên. `genreIds` không tồn tại → `400 VALIDATION_ERROR`.
-- `GET /admin/novels` trả `{ data, meta }` (cursor, xem Phân trang). Mỗi truyện có `genres`, `assignees`, `coverUrl` và `progress`: `{ totalChapters, translatedChapters, publishedChapters, byStatus }`. "Đã dịch" = chương ở trạng thái `MACHINE_TRANSLATED`, `EDITING`, `REVIEW` hoặc `PUBLISHED`. Translator luôn chỉ thấy truyện được gán; Editor/Admin thấy tất cả, thêm `assignee=me` để chỉ xem truyện mình phụ trách. `q` tìm không phân biệt hoa thường trong `originalTitle` và `title`.
-- `GET /admin/novels/:id` dùng cùng dạng với phần tử danh sách; Translator không được gán → `403 FORBIDDEN`.
-- `PATCH /admin/novels/:id` nhận một phần các trường của POST (ít nhất một); `genreIds` thay thế toàn bộ thể loại.
-- `DELETE /admin/novels/:id` → `{ deleted: true }`; xóa kèm chương, bản dịch, glossary, file xuất, đánh dấu (cascade trong DB) và ảnh bìa trên R2. Hộp thoại xác nhận do frontend hiển thị trước khi gọi.
-- `POST /admin/novels/:id/cover`: `multipart/form-data`, field `file`, JPEG/PNG/WebP/GIF ≤ 5 MB (quá lớn → `413`, không phải ảnh → `400`). Ảnh được xoay theo EXIF, thu nhỏ tối đa 1200×1800, chuyển WebP, lưu `covers/{novelId}.webp` trên R2; trả truyện với `coverUrl` (có `?v=` để làm mới cache CDN).
-- `PUT /admin/novels/:id/assignees` thay thế toàn bộ danh sách (mảng rỗng = bỏ hết). Chỉ gán tài khoản đang hoạt động có đúng vai trò: slot `TRANSLATOR` cần tài khoản Translator, slot `EDITOR` cần tài khoản Editor; sai → `400 VALIDATION_ERROR` kèm `details`.
+- `POST /novels` bắt buộc `originalTitle`, `title`; tùy chọn `author`, `description`, `genreIds`, `status` (mặc định `ONGOING`), `defaultProvider` (một khóa AI provider hoặc `null`), `style`, `autoTranslate` (mặc định `false`). `slug` sinh từ `title` (bỏ dấu), trùng thì thêm hậu tố `-2`, `-3`…; `slug` không đổi khi sửa tên. `genreIds` không tồn tại → `400 VALIDATION_ERROR`.
+- `GET /novels/manage` trả `{ data, meta }` (cursor, xem Phân trang). Mỗi truyện có `genres`, `assignees`, `coverUrl` và `progress`: `{ totalChapters, translatedChapters, publishedChapters, byStatus }`. "Đã dịch" = chương ở trạng thái `MACHINE_TRANSLATED`, `EDITING`, `REVIEW` hoặc `PUBLISHED`. Translator luôn chỉ thấy truyện được gán; Editor/Admin thấy tất cả, thêm `assignee=me` để chỉ xem truyện mình phụ trách. `q` tìm không phân biệt hoa thường trong `originalTitle` và `title`.
+- `GET /novels/manage/:id` dùng cùng dạng với phần tử danh sách; Translator không được gán → `403 FORBIDDEN`.
+- `PATCH /novels/:id` nhận một phần các trường của POST (ít nhất một); `genreIds` thay thế toàn bộ thể loại.
+- `DELETE /novels/:id` → `{ deleted: true }`; xóa kèm chương, bản dịch, glossary, file xuất, đánh dấu (cascade trong DB) và ảnh bìa trên R2. Hộp thoại xác nhận do frontend hiển thị trước khi gọi.
+- `POST /novels/:id/cover`: `multipart/form-data`, field `file`, JPEG/PNG/WebP/GIF ≤ 5 MB (quá lớn → `413`, không phải ảnh → `400`). Ảnh được xoay theo EXIF, thu nhỏ tối đa 1200×1800, chuyển WebP, lưu `covers/{novelId}.webp` trên R2; trả truyện với `coverUrl` (có `?v=` để làm mới cache CDN).
+- `PUT /novels/:id/assignees` thay thế toàn bộ danh sách (mảng rỗng = bỏ hết). Chỉ gán tài khoản đang hoạt động có đúng vai trò: slot `TRANSLATOR` cần tài khoản Translator, slot `EDITOR` cần tài khoản Editor; sai → `400 VALIDATION_ERROR` kèm `details`.
 
 ---
 
@@ -240,13 +242,13 @@ Chi tiết khác (đều trả `{ data }`):
 
 | Method | Path | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| GET | `/admin/novels/:id/chapters` | Translator* | Danh sách chương mọi trạng thái (`?status=&from=&limit=`) |
-| GET | `/admin/chapters/:id` | Translator* | Chi tiết: nội dung gốc + bản dịch hiện tại |
-| PATCH | `/admin/chapters/:id` | Translator* | Sửa tiêu đề |
-| POST | `/admin/chapters/:id/submit` | Translator* | EDITING → REVIEW |
-| POST | `/admin/chapters/:id/review` | Editor+ | Duyệt hoặc trả lại |
+| GET | `/novels/manage/:id/chapters` | Translator* | Danh sách chương mọi trạng thái (`?status=&from=&limit=`) |
+| GET | `/chapters/:id` | Translator* | Chi tiết: nội dung gốc + bản dịch hiện tại |
+| PATCH | `/chapters/:id` | Translator* | Sửa tiêu đề |
+| POST | `/chapters/:id/submit` | Translator* | EDITING → REVIEW |
+| POST | `/chapters/:id/review` | Editor+ | Duyệt hoặc trả lại |
 
-**POST `/admin/chapters/:id/review`**
+**POST `/chapters/:id/review`**
 
 ```json
 { "action": "approve" }
@@ -254,11 +256,11 @@ Chi tiết khác (đều trả `{ data }`):
 { "action": "reject", "note": "Xưng hô của Lăng Phong với sư phụ chưa thống nhất" }
 ```
 
-- `GET /admin/novels/:id/chapters` trả `{ data, meta }`, sắp theo `number` tăng dần, bắt đầu từ `from` (mặc định 1), `limit` mặc định 20, tối đa 100. `meta`: `{ nextFrom, limit }` (`nextFrom` là số chương đầu trang sau, `null` nếu hết). Mỗi phần tử: `id`, `novelId`, `number`, `originalTitle`, `title`, `status`, `publishedAt`, `updatedAt`. Truyện không tồn tại → `404`; Translator không được gán → `403 FORBIDDEN`.
-- `GET /admin/chapters/:id` trả thêm `sourceUrl`, `createdAt`, `content` (`cleanText`, `hash`, `charCount`, `crawledAt`; `null` nếu chưa crawl nội dung) và `translation` (bản `isCurrent`, `null` nếu chưa dịch). Không trả `rawHtml`.
-- `PATCH /admin/chapters/:id` body `{ "title" }` (bắt buộc, ≤ 300 ký tự), chỉ đổi tiêu đề.
-- `POST /admin/chapters/:id/submit` chỉ khi chương đang `EDITING`, chuyển sang `REVIEW`; trạng thái khác → `409 CONFLICT`.
-- `POST /admin/chapters/:id/review` chỉ khi chương đang `REVIEW`, trạng thái khác → `409 CONFLICT`. `approve` → `PUBLISHED` và đặt `publishedAt` (giữ nguyên nếu đã từng xuất bản). `reject` → `EDITING`, `note` bắt buộc và được lưu vào `note` của bản dịch hiện tại.
+- `GET /novels/manage/:id/chapters` trả `{ data, meta }`, sắp theo `number` tăng dần, bắt đầu từ `from` (mặc định 1), `limit` mặc định 20, tối đa 100. `meta`: `{ nextFrom, limit }` (`nextFrom` là số chương đầu trang sau, `null` nếu hết). Mỗi phần tử: `id`, `novelId`, `number`, `originalTitle`, `title`, `status`, `publishedAt`, `updatedAt`. Truyện không tồn tại → `404`; Translator không được gán → `403 FORBIDDEN`.
+- `GET /chapters/:id` trả thêm `sourceUrl`, `createdAt`, `content` (`cleanText`, `hash`, `charCount`, `crawledAt`; `null` nếu chưa crawl nội dung) và `translation` (bản `isCurrent`, `null` nếu chưa dịch). Không trả `rawHtml`.
+- `PATCH /chapters/:id` body `{ "title" }` (bắt buộc, ≤ 300 ký tự), chỉ đổi tiêu đề.
+- `POST /chapters/:id/submit` chỉ khi chương đang `EDITING`, chuyển sang `REVIEW`; trạng thái khác → `409 CONFLICT`.
+- `POST /chapters/:id/review` chỉ khi chương đang `REVIEW`, trạng thái khác → `409 CONFLICT`. `approve` → `PUBLISHED` và đặt `publishedAt` (giữ nguyên nếu đã từng xuất bản). `reject` → `EDITING`, `note` bắt buộc và được lưu vào `note` của bản dịch hiện tại.
 - Các endpoint trả về chương dạng tóm tắt (như phần tử danh sách) sau khi đổi.
 
 ---
@@ -267,15 +269,15 @@ Chi tiết khác (đều trả `{ data }`):
 
 | Method | Path | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| POST | `/admin/chapters/translate` | Translator* | Tạo job dịch AI cho nhiều chương |
-| GET | `/admin/chapters/:id/translations` | Translator* | Danh sách phiên bản |
-| GET | `/admin/translations/:translationId` | Translator* | Nội dung một phiên bản |
-| POST | `/admin/chapters/:id/translations` | Translator* | Lưu phiên bản mới (sửa tay) |
-| PATCH | `/admin/chapters/:id/translations/draft` | Translator* | Tự lưu bản nháp (không tạo phiên bản) |
-| POST | `/admin/translations/:translationId/restore` | Translator* | Khôi phục phiên bản cũ thành bản hiện tại |
-| POST | `/admin/translate/segment` | Translator* | Dịch lại một đoạn (đồng bộ, không qua queue) |
+| POST | `/chapters/translate` | Translator* | Tạo job dịch AI cho nhiều chương |
+| GET | `/chapters/:id/translations` | Translator* | Danh sách phiên bản |
+| GET | `/translations/:translationId` | Translator* | Nội dung một phiên bản |
+| POST | `/chapters/:id/translations` | Translator* | Lưu phiên bản mới (sửa tay) |
+| PATCH | `/chapters/:id/translations/draft` | Translator* | Tự lưu bản nháp (không tạo phiên bản) |
+| POST | `/translations/:translationId/restore` | Translator* | Khôi phục phiên bản cũ thành bản hiện tại |
+| POST | `/translate/segment` | Translator* | Dịch lại một đoạn (đồng bộ, không qua queue) |
 
-**POST `/admin/chapters/translate`**
+**POST `/chapters/translate`**
 
 ```json
 // request
@@ -285,7 +287,7 @@ Chi tiết khác (đều trả `{ data }`):
 { "data": { "jobIds": ["translate:c1:4", "translate:c2:2", "translate:c3:1"] } }
 ```
 
-**POST `/admin/translate/segment`**
+**POST `/translate/segment`**
 
 ```json
 // request
@@ -306,19 +308,27 @@ Chi tiết khác (đều trả `{ data }`):
 
 | Method | Path | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| GET | `/admin/novels/:id/glossary` | Translator* | Danh sách (`?category=&approved=&q=`) |
-| POST | `/admin/novels/:id/glossary` | Translator* | Thêm thuật ngữ |
-| PATCH | `/admin/glossary/:termId` | Translator* | Sửa / duyệt gợi ý (`approved: true`) |
-| DELETE | `/admin/glossary/:termId` | Translator* | Xóa |
-| POST | `/admin/novels/:id/glossary/import` | Translator* | Nhập CSV hoặc VietPhrase (`multipart/form-data`) |
-| GET | `/admin/novels/:id/glossary/export` | Translator* | Xuất CSV |
-| GET | `/admin/glossary/suggest-hanviet` | Translator+ | Gợi ý Hán Việt (`?text=凌风`) |
+| GET | `/glossary` | Translator* | Danh sách của một truyện (`?novelId=&category=&approved=&q=`) |
+| POST | `/glossary` | Translator* | Thêm thuật ngữ vào một truyện (`novelId` trong body) |
+| PATCH | `/glossary/:termId` | Translator* | Sửa / duyệt gợi ý (`approved: true`) |
+| DELETE | `/glossary/:termId` | Translator* | Xóa |
+| POST | `/glossary/import` | Translator* | Nhập CSV hoặc VietPhrase (`multipart/form-data`, kèm field `novelId`) |
+| GET | `/glossary/export` | Translator* | Xuất CSV của một truyện (`?novelId=`) |
+| GET | `/glossary/suggest-hanviet` | Translator+ | Gợi ý Hán Việt (`?text=凌风`) |
 
-**POST `/admin/novels/:id/glossary`**
+**POST `/glossary`**
 
 ```json
-{ "source": "凌风", "target": "Lăng Phong", "hanViet": "Lăng Phong", "category": "CHARACTER", "note": "Nhân vật chính" }
+{ "novelId": "clx...", "source": "凌风", "target": "Lăng Phong", "hanViet": "Lăng Phong", "category": "CHARACTER", "note": "Nhân vật chính" }
 ```
+
+- `novelId` bắt buộc (body với POST, query với GET). `source`, `target` bắt buộc (≤ 200 ký tự); `hanViet`, `note` tùy chọn; `category` thuộc `CHARACTER | PLACE | SECT | SKILL | ITEM | TITLE | OTHER` (mặc định `OTHER`). Thành công → `201` với thuật ngữ vừa tạo (`approved: true`).
+- `source` không được trùng trong cùng một truyện → `409 CONFLICT` kèm `details` (áp dụng cả khi `PATCH` đổi `source`).
+- `GET` trả toàn bộ thuật ngữ của truyện dạng `{ data: [...] }`, sắp theo loại rồi theo `source`. `?approved=false` lấy các gợi ý AI chờ duyệt; `?q=` tìm trong `source`/`target`, không phân biệt hoa thường.
+- `PATCH` nhận một phần các trường của POST cùng `approved` (ít nhất một). Duyệt gợi ý: `{ "approved": true }`; sửa rồi duyệt: gửi kèm các trường cần sửa. Bỏ gợi ý: `DELETE`.
+- `DELETE` → `{ deleted: true }`.
+- Translator không được gán truyện → `403 FORBIDDEN`; thuật ngữ/truyện không tồn tại → `404`.
+- Các endpoint nhập/xuất CSV và gợi ý Hán Việt trong bảng trên chưa được cài đặt (F-GL-02, F-GL-03).
 
 ---
 
@@ -326,13 +336,13 @@ Chi tiết khác (đều trả `{ data }`):
 
 | Method | Path | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| POST | `/admin/crawl/preview` | Editor+ | Xem trước metadata từ URL (đồng bộ) |
-| POST | `/admin/crawl` | Editor+ | Tạo truyện mới từ URL và crawl |
-| POST | `/admin/novels/:id/crawl` | Editor+ | Crawl thêm chương cho truyện có sẵn |
+| POST | `/crawl/preview` | Editor+ | Xem trước metadata từ URL (đồng bộ) |
+| POST | `/crawl` | Editor+ | Tạo truyện mới từ URL và crawl |
+| POST | `/novels/:id/crawl` | Editor+ | Crawl thêm chương cho truyện có sẵn |
 | GET | `/admin/sources` | Editor+ | Danh sách nguồn |
 | PATCH | `/admin/sources/:id` | Admin | Bật/tắt, đổi rate limit |
 
-**POST `/admin/crawl/preview`**
+**POST `/crawl/preview`**
 
 ```json
 // request
@@ -351,7 +361,7 @@ Chi tiết khác (đều trả `{ data }`):
 }
 ```
 
-**POST `/admin/crawl`**
+**POST `/crawl`**
 
 ```json
 // request
@@ -367,10 +377,10 @@ Chi tiết khác (đều trả `{ data }`):
 
 | Method | Path | Quyền | Mô tả |
 | --- | --- | --- | --- |
-| GET | `/admin/jobs` | Translator+ | Danh sách (`?queue=&status=&mine=true`) |
-| GET | `/admin/jobs/:id` | Translator+ | Chi tiết, tiến độ, lỗi |
-| GET | `/admin/jobs/:id/stream` | Translator+ | SSE tiến độ (`event: progress`, `event: done`, `event: failed`) |
-| POST | `/admin/jobs/:id/retry` | Editor+ | Chạy lại job lỗi |
+| GET | `/jobs` | Translator+ | Danh sách (`?queue=&status=&mine=true`) |
+| GET | `/jobs/:id` | Translator+ | Chi tiết, tiến độ, lỗi |
+| GET | `/jobs/:id/stream` | Translator+ | SSE tiến độ (`event: progress`, `event: done`, `event: failed`) |
+| POST | `/jobs/:id/retry` | Editor+ | Chạy lại job lỗi |
 
 ---
 
@@ -422,7 +432,7 @@ Chi tiết khác (đều trả `{ data }`):
 | --- | --- |
 | `/auth/login`, `/auth/register` | 5 request/phút/IP |
 | API công khai | 120 request/phút/IP |
-| `/admin/translate/segment` | 30 request/phút/người dùng |
+| `/translate/segment` | 30 request/phút/người dùng |
 | `/exports` (POST) | 5 lần/ngày với Reader |
 
 ## Tài liệu tương tác

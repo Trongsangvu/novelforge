@@ -159,12 +159,12 @@ sequenceDiagram
     participant AI as AI provider
     actor T as Translator
 
-    E->>API: POST /admin/crawl (URL, chương 1–50)
+    E->>API: POST /crawl (URL, chương 1–50)
     API->>Q: thêm job crawl-novel
     Q->>W: crawl-novel
     W->>W: lấy metadata + danh sách chương, tạo job crawl-chapter
     W->>API: lưu Chapter (RAW) + ChapterContent
-    E->>API: POST /admin/chapters/translate (50 chương)
+    E->>API: POST /chapters/translate (50 chương)
     API->>Q: thêm job translate-chapter
     Q->>W: translate-chapter
     W->>AI: chunk + glossary + prompt
