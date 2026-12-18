@@ -1,41 +1,20 @@
 "use client";
 
-import Link from "next/link";
 import { Form, Formik, type FormikHelpers } from "formik";
+import Link from "next/link";
 import { useState } from "react";
 
 import { FormCheckboxField, FormPasswordField, FormTextField } from "@/components/form/form-field";
 import { language } from "@/configs/language";
 import { routes } from "@/configs/routes";
-import { isApiError } from "@/lib/api/error";
 import { NEXT_PARAM, safeNextPath } from "@/lib/auth/redirect";
 
-import { authService } from "../services/auth-service";
 import { loginValidation, type LoginFormValues } from "../schema";
+import { authService } from "../services/auth-service";
+import { describeAuthError } from "../utils/auth-error";
 import { GoogleButton } from "./google-button";
 
-const { login: t, errors: e } = language.auth;
-
-function describeError(error: unknown) {
-  if (!isApiError(error)) return e.generic;
-
-  switch (error.code) {
-    case "INVALID_CREDENTIALS":
-      return e.invalidCredentials;
-    case "ACCOUNT_LOCKED":
-      return e.accountLocked;
-    case "RATE_LIMITED":
-      return e.rateLimited(error.retryAfter);
-    case "GOOGLE_TOKEN_INVALID":
-      return e.googleTokenInvalid;
-    case "GOOGLE_LOGIN_DISABLED":
-      return e.googleLoginDisabled;
-    case "NETWORK_ERROR":
-      return e.network;
-    default:
-      return error.message;
-  }
-}
+const { login: t } = language.auth;
 
 const initialValues: LoginFormValues = {
   email: "",
@@ -46,8 +25,7 @@ const initialValues: LoginFormValues = {
 export function LoginForm() {
   const [redirecting, setRedirecting] = useState(false);
 
-  // Runs a sign-in request; a failure is shown through formik's `status`.
-  const signIn = async (
+  const submitLogin = async (
     request: () => Promise<unknown>,
     { setStatus }: Pick<FormikHelpers<LoginFormValues>, "setStatus">,
   ) => {
@@ -56,7 +34,7 @@ export function LoginForm() {
     try {
       await request();
     } catch (error) {
-      setStatus(describeError(error));
+      setStatus(describeAuthError(error));
       return;
     }
 
@@ -71,7 +49,34 @@ export function LoginForm() {
   const handleSubmit = (
     { email, password, remember }: LoginFormValues,
     helpers: FormikHelpers<LoginFormValues>,
-  ) => signIn(() => authService.signIn({ email: email.trim(), password, remember }), helpers);
+  ) => {
+    return submitLogin(
+      () => {
+        return authService.login({
+          email: email.trim(),
+          password,
+          remember,
+        });
+      },
+      helpers
+    );
+  };
+
+  const handleGoogleCredential = (
+    idToken: string,
+    remember: boolean,
+    setStatus: FormikHelpers<LoginFormValues>["setStatus"],
+  ) => {
+    void submitLogin(
+      () => {
+        return authService.loginWithGoogle({
+          idToken,
+          remember,
+        });
+      },
+      { setStatus },
+    );
+  };
 
   return (
     <div className="w-full max-w-100">
@@ -89,9 +94,7 @@ export function LoginForm() {
             <>
               <GoogleButton
                 disabled={submitting}
-                onCredential={(idToken) =>
-                  void signIn(() => authService.signInWithGoogle({ idToken, remember: values.remember }), { setStatus })
-                }
+                onCredential={(idToken) => handleGoogleCredential(idToken, values.remember, setStatus)}
               />
               <p className="mt-3 text-center text-[11px] leading-4 text-zinc-500">{t.googleHint}</p>
 

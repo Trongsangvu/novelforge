@@ -26,7 +26,6 @@ const isFresh = () => {
   return expiresAt !== null && expiresAt - Date.now() > MARGIN_MS;
 };
 
-/** Keeps the access token fresh while a tab is open. Renders nothing. */
 const SessionRefresher = () => {
   const router = useRouter();
   const routerRef = useRef(router);
@@ -40,11 +39,10 @@ const SessionRefresher = () => {
     let retries = 0;
     let stopped = false;
 
-    // Another tab may already have renewed the token while this one waited for the lock.
     const refresh = async () => {
       if (stopped || isFresh()) return;
 
-      await authService.renewSession();
+      await authService.refresh();
     };
 
     const renew = async () => {

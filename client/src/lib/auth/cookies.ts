@@ -1,4 +1,3 @@
-/** Cookie names shared by server code, the proxy and client components (no `server-only` here). */
 export const SESSION_COOKIE = "nf_session"; // access token (JWT)
 export const EXPIRES_COOKIE = "nf_expires_at"; // access token expiry (ms), readable by the browser
 export const ROLE_COOKIE = "nf_role"; // navigation only; the backend enforces authorization

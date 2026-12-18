@@ -36,7 +36,7 @@ export async function requireUser() {
   return redirectToClearSession();
 }
 
-/** Run a backend call with the session token; a 401 clears the session and sends the user to login. */
+// Run a backend call with the session token; a 401 clears the session and sends the user to login.
 export async function withSession<T>(run: (token: string) => Promise<T>): Promise<T> {
   const token = await getSession();
 

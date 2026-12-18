@@ -6,14 +6,14 @@ import { useEffect, useRef, useState } from "react";
 type GoogleId = {
   initialize: (config: {
     client_id: string;
-    callback: (response: { credential: string }) => void;
+    callback: (response: { credential: string; }) => void;
   }) => void;
   renderButton: (element: HTMLElement, options: Record<string, unknown>) => void;
 };
 
 declare global {
   interface Window {
-    google?: { accounts: { id: GoogleId } };
+    google?: { accounts: { id: GoogleId; }; };
   }
 }
 

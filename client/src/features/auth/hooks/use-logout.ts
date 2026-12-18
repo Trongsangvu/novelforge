@@ -15,7 +15,7 @@ export function useLogout() {
     setPending(true);
 
     try {
-      await authService.signOut();
+      await authService.logout();
     } catch {
       setPending(false);
       return;

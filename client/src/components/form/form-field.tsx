@@ -11,14 +11,22 @@ type ShellProps = {
   name: string;
   label: string;
   error?: string;
-  /** Shown on the right of the label, e.g. a "forgot password" link. */
   labelAction?: ReactNode;
   hint?: string;
   children: ReactNode;
 };
 
-/** Label, hint and error around a single control; ids follow `name` so the control can reference them. */
-export function FormFieldShell({ name, label, error, labelAction, hint, children }: ShellProps) {
+export function FormFieldShell({
+  name,
+  label,
+  error,
+  labelAction,
+  hint,
+  children,
+}: ShellProps) {
+  const hintId = `${name}-hint`;
+  const errorId = `${name}-error`;
+
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex min-h-4 items-center justify-between gap-2">
@@ -29,13 +37,13 @@ export function FormFieldShell({ name, label, error, labelAction, hint, children
       {children}
 
       {hint && !error && (
-        <p id={`${name}-hint`} className="text-xs leading-5 text-zinc-500">
+        <p id={hintId} className="text-xs leading-5 text-zinc-500">
           {hint}
         </p>
       )}
 
       {error && (
-        <p id={`${name}-error`} className="text-xs text-red-400">
+        <p id={errorId} className="text-xs text-red-400">
           {error}
         </p>
       )}
@@ -43,7 +51,6 @@ export function FormFieldShell({ name, label, error, labelAction, hint, children
   );
 }
 
-/** Formik binding plus the id/aria props a control inside `FormFieldShell` needs. */
 function useFieldControl(name: string, hint?: string) {
   const [field, meta] = useField<string>(name);
   const error = meta.touched ? meta.error : undefined;
@@ -64,15 +71,28 @@ export type FormTextFieldProps = Omit<ComponentProps<"input">, "name"> & {
   label: string;
   labelAction?: ReactNode;
   hint?: string;
-  /** Rendered inside the input on the right, e.g. a show/hide button. */
   suffix?: ReactNode;
 };
 
-export function FormTextField({ name, label, labelAction, hint, suffix, className, ...props }: FormTextFieldProps) {
+export function FormTextField({
+  name,
+  label,
+  labelAction,
+  hint,
+  suffix,
+  className,
+  ...props
+}: FormTextFieldProps) {
   const { error, control } = useFieldControl(name, hint);
 
   return (
-    <FormFieldShell name={name} label={label} error={error} labelAction={labelAction} hint={hint}>
+    <FormFieldShell
+      name={name}
+      label={label}
+      error={error}
+      labelAction={labelAction}
+      hint={hint}
+    >
       <div className="relative">
         <Input {...control} {...props} className={cn(suffix && "pr-14", className)} />
         {suffix && <div className="absolute inset-y-0 right-3 flex items-center">{suffix}</div>}
@@ -86,7 +106,11 @@ type FormPasswordFieldProps = Omit<FormTextFieldProps, "type" | "suffix"> & {
   hideLabel: string;
 };
 
-export function FormPasswordField({ showLabel, hideLabel, ...props }: FormPasswordFieldProps) {
+export function FormPasswordField({
+  showLabel,
+  hideLabel,
+  ...props
+}: FormPasswordFieldProps) {
   const [visible, setVisible] = useState(false);
 
   return (
@@ -112,7 +136,12 @@ export type FormCheckboxFieldProps = Omit<ComponentProps<"input">, "name" | "typ
   label: string;
 };
 
-export function FormCheckboxField({ name, label, className, ...props }: FormCheckboxFieldProps) {
+export function FormCheckboxField({
+  name,
+  label,
+  className,
+  ...props
+}: FormCheckboxFieldProps) {
   const [field] = useField<boolean>({ name, type: "checkbox" });
 
   return (

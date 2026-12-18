@@ -5,8 +5,6 @@ export type ApiFetchInit = Omit<RequestInit, "body"> & {
   query?: Record<string, string | number | boolean | null | undefined>;
 };
 
-// Server → backend directly (API_URL is server-only; NEXT_PUBLIC_API_URL is the fallback).
-// Browser → this app's route handlers under /api, which talk to the backend.
 function getBaseUrl() {
   const baseUrl =
     typeof window === "undefined"

@@ -48,12 +48,10 @@ function createErrorResponse(
   );
 }
 
-/** Success response, format `{ data }`. */
 export function successResponse<T>(data: T, status = 200) {
   return NextResponse.json<ApiResponse<T>>({ data }, { status, headers: noStoreHeaders });
 }
 
-/** Error response, format `{ error: { code, message, details, requestId } }`. */
 export function errorResponse(error: unknown) {
   if (isApiError(error)) {
     return createErrorResponse(
