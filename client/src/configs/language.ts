@@ -24,6 +24,7 @@ type LanguagePack = {
       remember: string;
       submit: string;
       submitting: string;
+      success: string;
       noAccount: string;
       register: string;
     };
@@ -69,6 +70,7 @@ export const language: LanguagePack = {
       remember: "Ghi nhớ đăng nhập trong 30 ngày",
       submit: "Đăng nhập",
       submitting: "Đang đăng nhập…",
+      success: "Đăng nhập thành công.",
       noAccount: "Chưa có tài khoản?",
       register: "Đăng ký",
     },

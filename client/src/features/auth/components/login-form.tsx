@@ -1,10 +1,12 @@
 "use client";
 
-import { Form, Formik, type FormikHelpers } from "formik";
+import { Form, Formik } from "formik";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { FormCheckboxField, FormPasswordField, FormTextField } from "@/components/form/form-field";
+import { flashSuccess } from "@/components/ui/toaster";
 import { language } from "@/configs/language";
 import { routes } from "@/configs/routes";
 import { NEXT_PARAM, safeNextPath } from "@/lib/auth/redirect";
@@ -25,20 +27,16 @@ const initialValues: LoginFormValues = {
 export function LoginForm() {
   const [redirecting, setRedirecting] = useState(false);
 
-  const submitLogin = async (
-    request: () => Promise<unknown>,
-    { setStatus }: Pick<FormikHelpers<LoginFormValues>, "setStatus">,
-  ) => {
-    setStatus(null);
-
+  const submitLogin = async (request: () => Promise<unknown>) => {
     try {
       await request();
     } catch (error) {
-      setStatus(describeAuthError(error));
+      toast.error(describeAuthError(error));
       return;
     }
 
     setRedirecting(true);
+    flashSuccess(t.success);
 
     // `?next=` is set by proxy.ts; read it here (client only) so the page itself stays static.
     const next = safeNextPath(new URLSearchParams(window.location.search).get(NEXT_PARAM));
@@ -48,34 +46,23 @@ export function LoginForm() {
 
   const handleSubmit = (
     { email, password, remember }: LoginFormValues,
-    helpers: FormikHelpers<LoginFormValues>,
   ) => {
-    return submitLogin(
-      () => {
-        return authService.login({
-          email: email.trim(),
-          password,
-          remember,
-        });
-      },
-      helpers
-    );
+    return submitLogin(() => {
+      return authService.login({
+        email: email.trim(),
+        password,
+        remember,
+      });
+    });
   };
 
-  const handleGoogleCredential = (
-    idToken: string,
-    remember: boolean,
-    setStatus: FormikHelpers<LoginFormValues>["setStatus"],
-  ) => {
-    void submitLogin(
-      () => {
-        return authService.loginWithGoogle({
-          idToken,
-          remember,
-        });
-      },
-      { setStatus },
-    );
+  const handleGoogleCredential = (idToken: string, remember: boolean) => {
+    void submitLogin(() => {
+      return authService.loginWithGoogle({
+        idToken,
+        remember,
+      });
+    });
   };
 
   return (
@@ -87,14 +74,14 @@ export function LoginForm() {
         validationSchema={loginValidation}
         onSubmit={handleSubmit}
       >
-        {({ isSubmitting, status, values, setStatus }) => {
+        {({ isSubmitting, values }) => {
           const submitting = isSubmitting || redirecting;
 
           return (
             <>
               <GoogleButton
                 disabled={submitting}
-                onCredential={(idToken) => handleGoogleCredential(idToken, values.remember, setStatus)}
+                onCredential={(idToken) => handleGoogleCredential(idToken, values.remember)}
               />
               <p className="mt-3 text-center text-[11px] leading-4 text-zinc-500">{t.googleHint}</p>
 
@@ -128,12 +115,6 @@ export function LoginForm() {
                 />
 
                 <FormCheckboxField name="remember" label={t.remember} />
-
-                {status && (
-                  <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
-                    {status}
-                  </p>
-                )}
 
                 <button
                   type="submit"

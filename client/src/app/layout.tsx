@@ -1,3 +1,4 @@
+import { Toaster } from "@/components/ui/toaster";
 import { geistMono, geistSans, notoSerif } from "@/configs/fonts";
 import SessionRefresher from "@/features/auth/components/session-refresher";
 import { getSiteUrl } from "@/lib/seo";
@@ -23,6 +24,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <SessionRefresher />
         {children}
+        <Toaster />
       </body>
     </html>
   );
