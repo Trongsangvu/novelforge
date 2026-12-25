@@ -8,8 +8,8 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
   title: {
-    default: "novelforge",
-    template: "%s · novelforge",
+    default: "Novelforge",
+    template: "%s · Novelforge",
   },
   description: "Đọc truyện Trung dịch Việt: truyện mới cập nhật, bảng xếp hạng và tủ truyện cá nhân.",
 };

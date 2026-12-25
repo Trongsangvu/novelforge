@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_NAME = "novelforge";
+export const SITE_NAME = "Novelforge";
 const SITE_LOCALE = "vi_VN";
 
 export function getSiteUrl() {

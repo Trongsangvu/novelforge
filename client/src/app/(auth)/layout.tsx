@@ -11,11 +11,11 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
       <Link
         href={routes.home}
         className="absolute left-8 top-8 z-20"
-        aria-label="novelforge"
+        aria-label="Novelforge"
       >
         <Image
           src={logo}
-          alt="novelforge"
+          alt="Novelforge"
           width={150}
           height={32}
           priority
