@@ -137,7 +137,7 @@ export function FormPasswordField({
 
 export type FormCheckboxFieldProps = Omit<ComponentProps<"input">, "name" | "type"> & {
   name: string;
-  label: string;
+  label: ReactNode;
 };
 
 export function FormCheckboxField({

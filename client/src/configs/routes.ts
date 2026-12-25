@@ -2,6 +2,8 @@ export const routes = {
   home: "/",
   library: "/library",
   admin: "/admin",
+  terms: "/terms",
+  privacy: "/privacy",
   auth: {
     login: "/login",
     register: "/register",

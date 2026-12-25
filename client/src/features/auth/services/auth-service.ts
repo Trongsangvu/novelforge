@@ -7,9 +7,17 @@ import type {
   GoogleLoginRequest,
   LoginRequest,
   LoginResponse,
+  RegisterRequest,
 } from "../types/auth";
 
 export const authService = {
+  register(data: RegisterRequest) {
+    return apiFetch<ApiResponse<LoginResponse>>(endpoints.auth.register, {
+      method: "POST",
+      body: data,
+    });
+  },
+
   login(data: LoginRequest) {
     return apiFetch<ApiResponse<LoginResponse>>(endpoints.auth.login, {
       method: "POST",

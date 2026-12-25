@@ -6,14 +6,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { FormCheckboxField, FormPasswordField, FormTextField } from "@/components/form/form-field";
-import { flashSuccess } from "@/components/ui/toaster";
 import { language } from "@/configs/language";
 import { routes } from "@/configs/routes";
-import { NEXT_PARAM, safeNextPath } from "@/lib/auth/redirect";
 
 import { loginValidation, type LoginFormValues } from "../schema";
 import { authService } from "../services/auth-service";
 import { describeAuthError } from "../utils/auth-error";
+import { redirectAfterAuth } from "../utils/redirect-after-auth";
 import { GoogleButton } from "./google-button";
 
 const { login: t } = language.auth;
@@ -36,12 +35,7 @@ export function LoginForm() {
     }
 
     setRedirecting(true);
-    flashSuccess(t.success);
-
-    // `?next=` is set by proxy.ts; read it here (client only) so the page itself stays static.
-    const next = safeNextPath(new URLSearchParams(window.location.search).get(NEXT_PARAM));
-
-    window.location.assign(next);
+    redirectAfterAuth(t.success);
   };
 
   const handleSubmit = (

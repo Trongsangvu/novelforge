@@ -9,10 +9,34 @@ type LanguagePack = {
     mismatch: (field: string) => string;
   };
   fields: {
+    displayName: string;
     email: string;
     password: string;
   };
   auth: {
+    register: {
+      title: string;
+      displayNamePlaceholder: string;
+      agreePrefix: string;
+      terms: string;
+      and: string;
+      privacy: string;
+      submit: string;
+      submitting: string;
+      success: string;
+      emailTaken: string;
+      hasAccount: string;
+      login: string;
+      googlePrefix: string;
+      googleLink: string;
+      googleSuffix: string;
+      strength: {
+        label: string;
+        levels: string[];
+        tooShort: string;
+        improve: string;
+      };
+    };
     login: {
       title: string;
       googleHint: string;
@@ -55,10 +79,34 @@ export const language: LanguagePack = {
     mismatch: (field) => `${field} không khớp.`,
   },
   fields: {
+    displayName: "Tên hiển thị",
     email: "Email",
     password: "Mật khẩu",
   },
   auth: {
+    register: {
+      title: "Tạo tài khoản",
+      displayNamePlaceholder: "Tên hiện ở tủ truyện và bình luận",
+      agreePrefix: "Tôi đồng ý với",
+      terms: "Điều khoản sử dụng",
+      and: "và",
+      privacy: "Chính sách bảo mật",
+      submit: "Tạo tài khoản",
+      submitting: "Đang tạo tài khoản…",
+      success: "Tạo tài khoản thành công.",
+      emailTaken: "Email đã được đăng ký.",
+      hasAccount: "Đã có tài khoản?",
+      login: "Đăng nhập",
+      googlePrefix: "Dùng Google?",
+      googleLink: "Đăng nhập bằng Google",
+      googleSuffix: "tài khoản sẽ được tạo tự động.",
+      strength: {
+        label: "Độ mạnh",
+        levels: ["Yếu", "Tạm được", "Khá", "Mạnh"],
+        tooShort: "cần ít nhất 8 ký tự",
+        improve: "thêm chữ hoa, số hoặc ký tự đặc biệt",
+      },
+    },
     login: {
       title: "Chào mừng trở lại",
       googleHint: "Chưa có tài khoản? Đăng nhập bằng Google sẽ tự tạo tài khoản.",
