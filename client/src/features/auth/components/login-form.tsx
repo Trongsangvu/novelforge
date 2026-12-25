@@ -139,7 +139,7 @@ export function LoginForm() {
                   type="submit"
                   disabled={submitting}
                   aria-busy={submitting}
-                  className="h-11 rounded-full bg-[#F5B82E] text-sm font-semibold text-[#0B0A0D] transition-colors hover:bg-[#e0a720] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B82E] disabled:opacity-60"
+                  className="h-11 cursor-pointer rounded-full bg-[#F5B82E] text-sm font-semibold text-[#0B0A0D] transition-colors hover:bg-[#e0a720] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B82E] disabled:opacity-60"
                 >
                   {submitting ? t.submitting : t.submit}
                 </button>

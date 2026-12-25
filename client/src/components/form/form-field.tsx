@@ -1,6 +1,7 @@
 "use client";
 
 import { useField } from "formik";
+import { Eye, EyeClosed } from "lucide-react";
 import { useState, type ComponentProps, type ReactNode } from "react";
 
 import { Input } from "@/components/ui/input";
@@ -112,6 +113,8 @@ export function FormPasswordField({
   ...props
 }: FormPasswordFieldProps) {
   const [visible, setVisible] = useState(false);
+  const toggleLabel = visible ? hideLabel : showLabel;
+  const ToggleIcon = visible ? Eye : EyeClosed;
 
   return (
     <FormTextField
@@ -120,11 +123,12 @@ export function FormPasswordField({
       suffix={
         <button
           type="button"
-          aria-pressed={visible}
+          aria-label={toggleLabel}
+          title={toggleLabel}
           onClick={() => setVisible((v) => !v)}
-          className="text-xs font-semibold text-zinc-300 hover:text-white"
+          className="text-black"
         >
-          {visible ? hideLabel : showLabel}
+          <ToggleIcon className="size-4" />
         </button>
       }
     />
