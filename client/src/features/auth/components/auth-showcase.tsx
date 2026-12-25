@@ -19,7 +19,7 @@ export function AuthShowcase() {
         {COVERS.map((cover) => (
           <div
             key={cover.title}
-            className={`relative flex aspect-3/4 flex-col justify-end overflow-hidden rounded-md bg-linear-to- p-4 ${cover.tone} ${cover.rotate}`}
+            className={`relative flex aspect-3/4 flex-col justify-end overflow-hidden rounded-md bg-linear-to-b p-4 ${cover.tone} ${cover.rotate}`}
           >
             <span className="absolute right-3 top-0 font-serif text-8xl text-white/15">
               {cover.glyph}

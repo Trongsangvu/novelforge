@@ -22,6 +22,7 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         />
       </Link>
 
+      {/* Temporary: replace with the auth background once its design is ready. */}
       <AuthShowcase />
 
       <main className="flex flex-1 items-center justify-center px-6 py-24">{children}</main>
